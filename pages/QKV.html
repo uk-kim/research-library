@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KV 캐시 전에 읽는 Q·K·V 입문</title>
+<style>
+:root{--ink:#162638;--muted:#3f5470;--blue:#1a5380;--edge:#c8d8e8;--paper:#fff;--mist:#edf5fc;--accent:#d8f2e7;--plum:#584681}*{box-sizing:border-box}body{margin:0;background:#edf2f7;color:var(--ink);font:16px/1.72 system-ui,sans-serif}main{max-width:950px;margin:auto;padding:17px 13px 44px}header,nav,section{border:1px solid var(--edge);border-radius:18px;padding:clamp(16px,4vw,34px);background:var(--paper);margin-bottom:16px}header{background:#142b43;color:#fff}header p{color:#dfeaf7;max-width:600px;margin:.75em 0 0}.flag,.tag{display:block;font-weight:800;letter-spacing:.07em;font-size:.83rem;color:var(--blue)}.flag{color:#a4e0d0}h1{font-size:clamp(29px,7vw,54px);line-height:1.15;letter-spacing:-.035em;margin:.27em 0 .3em}h2{font-size:clamp(22px,4.5vw,34px);letter-spacing:-.028em;line-height:1.22;margin:.27em 0 .58em}h3{font-size:1.15rem;line-height:1.3;margin:1.1em 0 .25em}p{margin:.42em 0 .83em}a{color:#185885;text-underline-offset:3px}nav a{display:inline-block;margin:.25em .65em .2em 0}.flow,.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:9px;margin:10px 0}.flow>div,.cards>div{padding:10px 12px;background:var(--mist);border:1px solid var(--edge);border-radius:9px}.flow b,.flow span{display:block}.flow b{color:var(--blue)}.tokens{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.tokens span{padding:4px 9px;border:1px solid var(--edge);border-radius:8px;background:var(--mist)}.tokens .hot{background:var(--accent);border-color:#98c9b5}.formula{padding:10px 12px;background:#e8f0fb;border-radius:8px;margin:10px 0;font:650 .96em/1.6 ui-monospace,monospace;overflow-wrap:anywhere}.tablewrap{overflow-x:auto;border:1px solid var(--edge);border-radius:8px;margin:12px 0}table{width:100%;border-collapse:collapse;font-size:.93em}td,th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--edge);vertical-align:top}thead th{background:var(--mist)}tr:last-child td,tr:last-child th{border-bottom:0}.nums{font-variant-numeric:tabular-nums;white-space:nowrap}.worked th{min-width:74px}.worked table{min-width:438px}.note{border-left:4px solid #36817b;background:#eaf7f1;border-radius:7px;padding:10px 13px;margin:14px 0}.mist{border-left-color:var(--plum);background:#f3f1fa}.small,figcaption,footer{font-size:.90em;color:var(--muted)}figure{margin:15px 0}.bars{display:grid;grid-template-columns:4em 1fr 3.6em;gap:5px 9px;align-items:center}.rail{height:13px;background:#e7eef4;border-radius:12px}.rail span{display:block;height:100%;background:#357fa4;border-radius:12px}.bars b{font-variant-numeric:tabular-nums}details{background:var(--mist);padding:7px 11px;margin:8px 0;border-radius:8px}summary{cursor:pointer;font-weight:800}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;background:#f8fbfd;border:1px solid var(--edge);padding:8px 10px;border-radius:7px}footer{padding:0 6px}section{scroll-margin-top:10px}@media print{header,body{background:white;color:#142b43}header p,.flag{color:#142b43}h2,h3{break-after:avoid}}
+
+/* 2026-12-22. 토큰을 따라가는 심화 도식 */
+.trace-step{border:1px solid #c6d9e5;border-radius:12px;padding:14px 15px;margin:14px 0;background:#f9fcfe}.trace-step h3{margin:.1em 0 .6em}.trace-kicker{display:inline-block;padding:3px 8px;background:#d8eee8;color:#195f51;border-radius:5px;font-size:.83em;font-weight:750}
+.trace-tokens{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.trace-tokens span{background:#e8f0f7;border:1px solid #c5d7e4;border-radius:7px;padding:5px 8px}.trace-tokens .new{background:#d8f0e6;border-color:#80bca7;font-weight:700}.trace-tokens .future{background:#f0edf4;border-color:#c6bfd4;color:#604b80}
+.trace-scroll{overflow-x:auto;border-radius:9px;border:1px solid #d4e2eb;margin:10px 0}.trace-scroll table{margin:0;min-width:300px}.trace-mask{table-layout:fixed;text-align:center}.trace-mask th,.trace-mask td{text-align:center;padding:8px 5px}.trace-mask .allowed{background:#dcf0e6;color:#226342;font-weight:700}.trace-mask .blocked{background:#f3e9eb;color:#94424f}.trace-mask .added{outline:2px solid #199372;outline-offset:-2px}
+.trace-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:9px;margin:10px 0}.trace-box{padding:10px 12px;background:white;border:1px solid #c9dce7;border-radius:9px}.trace-box strong{display:block;margin-bottom:4px;color:#174e70}.trace-box .cache-row{display:block;margin-top:6px;padding:7px;border-left:3px solid #5e72a0;background:#f0f0f8;border-radius:4px;font-size:.92em}.trace-arrow{text-align:center;color:#32718d;font-weight:800;padding:2px}.trace-caption{font-size:.88em;color:#45627a}.trace-math{font-family:ui-monospace,monospace;background:#edf5fa;border-radius:8px;padding:10px;overflow-wrap:anywhere;font-size:.96em}.trace-key{background:#e8f5ed;border-left:4px solid #34846b;border-radius:7px;padding:10px 13px;margin:12px 0}.trace-compare{margin:10px 0;font-size:.90em}.trace-compare td,.trace-compare th{padding:8px 6px}.trace-prob{display:grid;grid-template-columns:4.5em 1fr 3em;align-items:center;gap:6px 9px;font-size:.92em}.trace-prob i{display:block;height:13px;border-radius:8px;background:#dfe9ef;overflow:hidden}.trace-prob i b{display:block;height:100%;background:#3b8ca1;border-radius:8px}.trace-step p:last-child{margin-bottom:0}
+@media print{.trace-step{break-inside:avoid}.trace-scroll{overflow:visible}}
+</style><style>
+/* 2026-12-22 공통 교육 자료 스타일 | 첨부 형식의 독립 HTML 적용 */
+:root {
+ color-scheme:light; --bg:#FBF7F0;--paper:#fff;--ink:#1E2230;--ink2:#4A5063;--mute:#697185;--line:#E8E1D4;
+ --s2:#4457C9;--s2bg:#EEF0FC;--s1:#147E88;--s1bg:#E6F5F6;--s0:#B85320;--s0bg:#FDF0E7;
+ --ok:#347B46;--okbg:#EAF5EC;--ng:#AD3D36;--ngbg:#FCEDEC;--sun:#F2B33D;--sunbg:#FFF8E6;--deep:#F3F4F8;
+ --blue:var(--s2);--teal:var(--s1);--orange:var(--s0);--muted:var(--ink2);--mut:var(--ink2);--edge:var(--line);--mist:var(--s2bg);--pale:var(--s1bg);--tint:var(--s1bg);--accent:var(--okbg);--plum:var(--s2);
+ --radius:18px;--shadow:0 1px 2px rgba(30,34,48,.06),0 8px 24px rgba(30,34,48,.06);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:78px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.72 'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+main{max-width:1180px;width:100%;margin:auto;padding:94px clamp(16px,3vw,28px) 36px}
+h1,h2,h3,h4{color:var(--ink);font-family:inherit;letter-spacing:-.035em;line-height:1.25}
+h1{font-size:clamp(35px,5.7vw,78px);margin:12px 0 22px;font-weight:850;max-width:1000px}
+h2{font-size:clamp(27px,3.8vw,43px);margin:5px 0 14px;font-weight:800}
+h3{font-size:clamp(20px,2.4vw,25px);margin:26px 0 10px;color:var(--ink);font-weight:760}
+h4{font-size:18px;color:var(--s2);font-weight:720;line-height:1.4}
+p{margin:.4em 0 .9em}
+a{color:var(--s2);text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere}
+button,summary{font:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+#lesson-topbar{position:fixed;inset:0 0 auto;height:56px;z-index:60;display:flex;align-items:center;gap:14px;padding:0 18px;background:rgba(251,247,240,.97);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+#lesson-topbar .lesson-brand{font-size:15px;font-weight:850;white-space:nowrap;color:var(--ink);text-decoration:none;flex:none;letter-spacing:-.02em}
+#lesson-topbar nav.lesson-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;flex:1;min-width:0;margin:0;padding:0;background:none;border:0;border-radius:0}
+#lesson-topbar .lesson-tabs a{display:block;font-size:13px;line-height:1.5;text-decoration:none;color:var(--ink2);padding:6px 11px;white-space:nowrap;flex:none;margin:0;border:0;border-radius:999px;background:none}
+#lesson-topbar .lesson-tabs a[aria-current=location]{background:var(--ink);color:var(--bg);font-weight:700}
+#lesson-toggle{flex:none;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 11px 6px 8px;font:inherit;font-size:13px;font-weight:750;cursor:pointer;min-height:38px;display:flex;align-items:center;gap:7px;white-space:nowrap}
+#lesson-toggle i{width:30px;flex:none;height:18px;border-radius:999px;background:#d9d4c9;position:relative;transition:background .2s}
+#lesson-toggle i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .2s}
+#lesson-toggle[aria-checked=true]{border-color:var(--s2);color:var(--s2)}
+#lesson-toggle[aria-checked=true] i{background:var(--s2)}
+#lesson-toggle[aria-checked=true] i::after{left:14px}
+#lesson-progress{position:fixed;top:56px;left:0;right:0;height:3px;z-index:61;pointer-events:none;background:var(--line)}
+#lesson-progress>span{height:3px;display:block;background:var(--s2);width:0}
+main>header.lesson-hero{background:transparent;color:var(--ink);border:0;border-radius:0;padding:clamp(18px,4vw,46px) 0 32px;margin:0}
+main>header.lesson-hero .flag,main>header.lesson-hero .eyebrow{color:var(--s2);font-size:14px;font-weight:750;display:inline-block;padding:3px 9px;border-radius:7px;background:var(--s2bg);margin:0 0 8px;letter-spacing:normal}
+main>header.lesson-hero h1{font-size:clamp(35px,5.7vw,78px);margin:12px 0 22px;font-weight:850;color:var(--ink)}
+main>header.lesson-hero p{color:var(--ink2);font-size:clamp(17px,2.2vw,20px);max-width:880px;margin:.4em 0 .9em}
+main>header.lesson-hero a{color:var(--s2)}
+main>header.lesson-hero .lesson-help{font-size:14px;line-height:1.7;color:var(--ink2);max-width:880px}
+main>nav.lesson-toc{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:16px 18px;margin:6px 0 35px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);box-shadow:var(--shadow)}
+main>nav.lesson-toc a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;margin:0;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--s2);text-decoration:none;font-size:13px}
+main>nav.lesson-toc a:hover{background:var(--s2bg);border-color:var(--s2)}
+main>nav.lesson-toc .jump{display:contents}main>nav.lesson-toc .jump a{margin:0}
+main>nav.lesson-toc small{font-size:12px;display:block;color:var(--ink2)}
+main:not(.detailed)>header p.lesson-help{display:block}
+main>section.lesson-chapter,main>article.lesson-chapter{border:0;border-radius:0;padding:55px 0 52px;background:transparent;box-shadow:none;margin:0;border-top:1px solid var(--line);scroll-margin-top:0}
+.lesson-chapter .lesson-kicker{font-size:14px;font-weight:700;color:var(--mute);display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:9px}
+.lesson-kicker .num{background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 9px}
+.lesson-chapter>h2{max-width:1080px}
+.lesson-chapter>.tag,.lesson-chapter>.eyebrow,.lesson-chapter>.trace-kicker{color:var(--s2);background:var(--s2bg);border:none;display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:730;line-height:1.5;letter-spacing:normal}
+.lesson-chapter>.q-core{font-size:clamp(19px,2.6vw,27px);font-weight:750;line-height:1.45;background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:15px 20px;margin:6px 0 22px;box-shadow:none;letter-spacing:-.02em}
+.q-core small{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:2px;letter-spacing:0}
+.lesson-chapter p:not(.note),.lesson-chapter ul,.lesson-chapter ol{max-width:1040px}
+.lesson-chapter>p:first-of-type{font-size:clamp(17px,1.9vw,19px);color:var(--ink2)}
+.lesson-chapter .lead{font-size:19px;line-height:1.7;color:var(--ink2)}
+main>.lead{background:var(--s2bg);border-left:4px solid var(--s2);border-radius:14px;box-shadow:none;padding:18px 22px;margin:12px 0 24px;color:var(--ink)}
+main>.lead h2{font-size:22px;color:var(--s2)}
+.lesson-chapter figure,.lesson-chapter .lesson-figure{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);margin:18px 0;max-width:100%}
+figure svg{max-width:100%;height:auto;display:block;margin:auto}
+figcaption,.caption,.small,.source,.back{font-size:14px;line-height:1.55;color:var(--ink2);margin-top:9px}
+.lesson-chapter .flow,.lesson-chapter .cards{gap:12px;margin:12px 0;align-items:stretch}
+.lesson-chapter .flow>div,.lesson-chapter .cards>div,.lesson-chapter .grid>.card{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.lesson-chapter figure .flow>div,.lesson-chapter .diagram .node{box-shadow:none;border:1px solid #CED5E5}
+.lesson-chapter .flow>div:nth-child(3n+1),.lesson-chapter .cards>div:nth-child(3n+1),.lesson-chapter .node:nth-child(3n+1){background:var(--s2bg);border-color:#CBD3F2}
+.lesson-chapter .flow>div:nth-child(3n+2),.lesson-chapter .cards>div:nth-child(3n+2),.lesson-chapter .node:nth-child(3n+2){background:var(--s1bg);border-color:#BFDEDF}
+.lesson-chapter .flow>div:nth-child(3n),.lesson-chapter .cards>div:nth-child(3n),.lesson-chapter .node:nth-child(3n){background:var(--s0bg);border-color:#EED5C4}
+.lesson-chapter .flow b,.lesson-chapter .flow strong,.lesson-chapter .cards b,.lesson-chapter .cards strong,.node b,.card strong{color:var(--ink)}
+.lesson-chapter .diagram{background:var(--paper);border-color:var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.lesson-chapter .node{border-radius:12px}
+.lesson-chapter .note,.lesson-chapter .call,.lesson-chapter aside{
+  border-left:4px solid var(--s1);border-radius:0 14px 14px 0;background:var(--s1bg);padding:13px 17px;margin:16px 0;font-size:15.5px;color:var(--ink2)
+}
+.lesson-chapter .note.mist,.lesson-chapter .voice,.lesson-chapter .call:not(.warn):not(.test){border-left-color:var(--s2);background:var(--s2bg)}
+.lesson-chapter .warn{border-left-color:var(--s0);background:var(--s0bg)}
+.lesson-chapter .test,.lesson-chapter .trace-key{border-left-color:var(--ok);background:var(--okbg)}
+.lesson-chapter .call strong,.lesson-chapter .note strong,.lesson-chapter aside strong{color:var(--ink)}
+.lesson-chapter .formula,.lesson-chapter .mathline,.lesson-chapter .trace-math{background:var(--deep);font:600 16px/1.6 ui-monospace,'SFMono-Regular',Consolas,monospace;padding:11px 14px;border-radius:10px;overflow-wrap:anywhere}
+.lesson-chapter .deep{background:var(--paper);border:2px solid var(--s2);border-radius:20px;padding:20px 24px;box-shadow:none}
+.lesson-chapter .deep h3{color:var(--ink);font-size:23px}
+.lesson-chapter .deep h4{color:var(--s2);font-size:17px}
+.lesson-chapter .deep>.tag,.lesson-chapter .deep>.eyebrow{color:var(--s2);font-weight:750}
+.lesson-chapter .trace-step{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:17px 19px;box-shadow:var(--shadow)}
+.lesson-chapter .trace-step h3{color:var(--ink)}
+.lesson-chapter .trace-kicker{background:var(--s1bg);color:var(--s1)}
+.lesson-chapter .trace-grid{gap:10px}
+.lesson-chapter .trace-box{background:var(--deep);border:0;border-radius:12px}
+.lesson-chapter .trace-box strong{color:var(--s2)}
+.lesson-chapter .trace-arrow{color:var(--s1)}
+.lesson-chapter table{width:100%;font-size:15px;line-height:1.6;border-collapse:separate;border-spacing:0;background:var(--paper)}
+.lesson-chapter th,.lesson-chapter td{padding:10px 13px;vertical-align:top;border-bottom:1px solid var(--line);text-align:left;color:var(--ink)}
+.lesson-chapter thead th,.lesson-chapter table>tbody>tr:first-child>th{background:var(--deep);color:var(--ink2);font-weight:750}
+.lesson-chapter table tr:last-child td,.lesson-chapter table tr:last-child th{border-bottom:none}
+.lesson-chapter table tr:nth-child(even) td{background:#FDFBF8}
+.lesson-chapter .trace-mask th,.lesson-chapter .trace-mask td{text-align:center}
+.lesson-chapter .trace-mask td.allowed,.lesson-chapter .trace-mask .allowed{background:var(--okbg);color:var(--ok)}
+.lesson-chapter .trace-mask td.blocked,.lesson-chapter .trace-mask .blocked{background:var(--ngbg);color:var(--ng)}
+.lesson-chapter .tablewrap,.lesson-chapter .scrolltable,.lesson-chapter .scroll,.lesson-chapter .tbl,.lesson-chapter .trace-scroll,.lesson-table{overflow-x:auto;border:1px solid var(--line);border-radius:14px;margin:15px 0;background:var(--paper);max-width:100%}
+.lesson-chapter .trace-mask{table-layout:fixed}
+.lesson-chapter .barrow .fill,.lesson-chapter .rail span{background:var(--s1)}
+.lesson-chapter .barrow .fill.base{background:#8894A6}
+.lesson-chapter details{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;padding:0;margin:16px 0;color:var(--ink)}
+.lesson-chapter details>summary{cursor:pointer;list-style:none;padding:14px 18px;font-weight:740;font-size:16px;line-height:1.55;display:flex;gap:10px;align-items:center;color:var(--ink)}
+.lesson-chapter details>summary::-webkit-details-marker{display:none}
+.lesson-chapter details>summary::after{content:"펼치기";margin-left:auto;white-space:nowrap;font-size:13px;color:var(--mute);font-weight:400}
+.lesson-chapter details[open]>summary{border-bottom:1px solid var(--line)}
+.lesson-chapter details[open]>summary::after{content:"접기"}
+.lesson-chapter details>summary span.lesson-pill{font-size:12px;line-height:1.5;font-weight:750;background:var(--s2);color:white;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.lesson-chapter details>.lesson-details-body{padding:9px 18px 14px}
+.lesson-chapter details>.lesson-details-body>p:first-child{margin-top:6px}
+.lesson-chapter .lesson-check{border:2px solid var(--ok)}
+.lesson-chapter .lesson-check>summary span.lesson-pill{background:var(--ok)}
+.lesson-chapter pre{background:var(--ink);color:#E8EAF6;border:0;border-radius:12px;padding:15px 18px;font-size:14px;line-height:1.65;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.lesson-chapter .steps li{margin-top:5px}
+footer{max-width:1040px;margin:12px 0 20px;border-top:1px solid var(--line);padding:24px 0 6px;color:var(--ink2);font-size:14px}
+.lesson-top{font-size:13px;font-weight:730}
+@media(max-width:800px){
+ #lesson-topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:52px 36px;gap:0;height:88px;padding:0 12px}
+ #lesson-topbar .lesson-brand{grid-column:1;grid-row:1;overflow:hidden;text-overflow:ellipsis}
+ #lesson-topbar #lesson-toggle{grid-column:2;grid-row:1}
+ #lesson-topbar nav.lesson-tabs{grid-column:1 / -1;grid-row:2;align-self:stretch;align-items:center;padding-bottom:4px;width:100%}
+ #lesson-progress{top:88px}html{scroll-padding-top:101px}main{padding-top:116px}
+}
+@media(max-width:600px){
+ body{font-size:16px;line-height:1.68;word-break:normal}
+ main{padding-inline:14px}
+ main>header.lesson-hero{padding:15px 0 21px}
+ main>header.lesson-hero h1{font-size:clamp(32px,8.3vw,48px);margin:10px 0 18px}main>header.lesson-hero p{font-size:17px}
+ main>nav.lesson-toc{padding:12px 13px;margin-bottom:26px}
+ main>nav.lesson-toc a{font-size:12px}
+ main>section.lesson-chapter,main>article.lesson-chapter{padding:40px 0 38px}
+ .lesson-chapter>.q-core{font-size:20px;padding:11px 14px;margin-bottom:17px}
+ .lesson-chapter figure,.lesson-chapter .lesson-figure{padding:12px}
+ .lesson-chapter .flow>div,.lesson-chapter .cards>div,.lesson-chapter .grid>.card{padding:12px}
+ .lesson-chapter .deep{padding:13px 15px;border-width:1.5px}
+ .lesson-chapter .trace-step{padding:14px}
+ .lesson-chapter table{font-size:13px;min-width:460px}
+ .lesson-chapter .trace-mask{min-width:300px}
+ .lesson-chapter .trace-compare{min-width:470px}
+ .lesson-chapter th,.lesson-chapter td{padding:8px 10px}
+ .lesson-chapter details>summary{padding:11px 13px;font-size:15px;flex-wrap:wrap}
+ .lesson-chapter details>summary span.lesson-pill{font-size:11px}
+ .lesson-chapter details>.lesson-details-body{padding:6px 13px 11px}
+ .lesson-chapter .diagram{grid-template-columns:1fr;gap:28px}
+ .lesson-chapter .node:not(:last-child):after{content:'↓';top:auto;right:48%;bottom:-28px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+@media print{
+ #lesson-topbar,#lesson-progress,main>nav.lesson-toc{display:none!important}
+ main,main>header.lesson-hero{padding:0;max-width:none}
+ main>section.lesson-chapter,main>article.lesson-chapter{padding:22px 0;border-top:1px solid #aaa;break-before:auto}
+ .lesson-chapter figure,.lesson-chapter details{box-shadow:none;break-inside:avoid}
+ details:not([open])>*:not(summary){display:block}
+ body{background:white}
+}
+</style>
+<style>.vb-wrap{margin:16px 0 20px;border:1px solid #c8dee1;border-radius:14px;background:#f8fcfb;padding:clamp(10px,2.4vw,18px)}.vb-label{font-weight:800;color:#177c79;letter-spacing:.06em;font-size:.82em}.vb-title{font-size:1.13em;color:#234e6a;margin:.4em 0;font-weight:800}.vb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px;align-items:start}.vb-panel{display:block;text-align:center;background:#fff;border:1px solid #dfe5e3;border-radius:8px;padding:7px;cursor:zoom-in;color:#325d73}.vb-panel img{display:block;max-width:100%;max-height:690px;width:auto;height:auto;object-fit:contain;margin:auto}.vb-panel small{display:block;text-align:center}.vb-explain{background:#edf6f3;border-radius:10px;padding:10px 13px;margin-top:9px}.vb-explain p{margin:.2em 0 .8em}.vb-explain p:last-child{margin-bottom:0}.vb-caption{font-size:.82em;color:#536771}.vb-link{background:#fffbef;border:1px solid #e8d7a8;padding:10px;border-radius:9px}.vb-chart{background:#f5faf8;padding:12px;border:1px solid #c8ded4;border-radius:11px;margin:12px 0}.vb-chart h4{margin:0 0 12px;color:#11675c}.vb-bar{display:grid;grid-template-columns:minmax(104px,1.2fr) 2fr minmax(70px,1fr);align-items:center;gap:6px;margin:8px 0;font-size:.83rem}.vb-track{display:block;background:#e2e9e5;height:14px;border-radius:4px;overflow:hidden}.vb-track i{display:block;background:#1b8879;height:100%}.vb-bar b{text-align:right;color:#17645c}.vb-zoom{display:none;position:fixed;inset:0;background:#111d;z-index:1000;align-items:center;justify-content:center;padding:12px}.vb-zoom.open{display:flex}.vb-zoom img{max-width:96vw;max-height:94vh;background:white;object-fit:contain}.vb-close{position:absolute;right:18px;top:15px;color:#111;background:#fff;border:0;border-radius:20px;padding:10px 15px;font-weight:800;cursor:pointer}.vb-intro{background:#eff6f4;border:1px solid #d5e3de;color:#21453f;border-radius:9px;padding:13px;margin:12px 0}.vb-intro p{margin:4px 0;color:#21453f}@media print{.vb-wrap{break-inside:avoid}.vb-zoom{display:none!important}}</style>
+<style id="shelf-bridge-css">.shelf-bar,.shelf-related{font:600 13px/1.55 system-ui,sans-serif;color:#233346;background:#f5f8fb;border:1px solid #dce6ee;border-radius:12px;padding:10px 14px;margin:12px auto;max-width:1000px;box-sizing:border-box}.shelf-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.shelf-bar a,.shelf-related a,.shelf-copyright a{color:#146a76;text-decoration:underline;text-underline-offset:3px}.shelf-related{margin:15px 0;display:block;font-weight:500}.shelf-related strong{font-size:12px;letter-spacing:.05em;margin-right:8px}.shelf-related a{display:inline-block;margin:3px 10px 3px 0}.shelf-copyright{font:13px/1.7 system-ui,sans-serif;max-width:1000px;margin:24px auto;padding:16px;color:#586675;border-top:1px solid #dce6ee}.shelf-inline{font-size:.95em;color:#116d78!important;text-decoration:underline!important;text-underline-offset:3px}@media(max-width:560px){.shelf-bar{margin:8px 10px;padding:8px 10px}.shelf-related{padding:9px 11px}.shelf-copyright{margin:10px}}</style><style id="shelf-theme-depth">:root{--research-paper:#fbf7f0;--research-ink:#203741;--research-accent:#176e70}body{background-color:var(--research-paper)!important}#shelf-tech-lab{max-width:1000px;margin:30px auto;padding:22px;border:1px solid #c9dad6;background:#fff;border-radius:14px;color:var(--research-ink);font-family:system-ui,sans-serif;line-height:1.7;box-sizing:border-box}#shelf-tech-lab h2{font-size:clamp(20px,3vw,27px);line-height:1.4;margin:6px 0 12px;letter-spacing:-.025em}#shelf-tech-lab .ey{font-size:11px;letter-spacing:.12em;font-weight:700;color:#176e70}#shelf-tech-lab .math{background:#edf5f1;border-left:3px solid #176e70;padding:14px 10px;margin:15px 0;font:600 16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}#shelf-tech-lab label{display:block;font-weight:700;margin:16px 0 8px}#shelf-tech-lab input{accent-color:#176e70;width:100%;max-width:460px}#shelf-tech-lab .lab-output{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}#shelf-tech-lab .lab-output div{border:1px solid #dbe7e4;padding:9px 12px;border-radius:9px;overflow-wrap:anywhere}#shelf-tech-lab .lab-output small{display:block;color:#587378;font-size:12px}#shelf-tech-lab .lab-output b{font-size:17px}#shelf-tech-lab .lab-note{font-size:12px;color:#59737b}#shelf-tech-lab details{border:1px solid #dbe7e4;padding:10px;margin-top:15px;border-radius:9px}#shelf-tech-lab pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:10px 0} .shelf-bar{background:#f4f4ed!important;border-color:#d6dfda!important} .shelf-bar a{white-space:nowrap}@media(max-width:600px){#shelf-tech-lab{margin:18px 12px;padding:15px}#shelf-tech-lab .lab-output{grid-template-columns:1fr 1fr}#shelf-tech-lab .lab-output b{font-size:15px}} </style></head><body><div class="shelf-bar"><a href="../index.html">← 연구 서재</a><span>기초·모델 효율 · 2026-12-22</span><div><a href="#shelf-tech-lab">기술 실습 ↓</a> · <a href="#shelf-related-end">연관 교재 ↓</a></div></div><div id="lesson-topbar"><a href="#top" class="lesson-brand">Q·K·V 입문</a><nav class="lesson-tabs" aria-label="장의 바로가기"><a href="#need">왜 Q·K·V인가</a><a href="#vector">토큰과 벡터</a><a href="#three">Q·K·V 만들기</a><a href="#calculate">가중합 실습</a><a href="#layer">Transformer 층</a><a href="#token-trace">다층 토큰 흐름</a><a href="#cache">KV 캐시</a><a href="#check">확인 문제</a></nav><button id="lesson-toggle" type="button" role="switch" aria-checked="false"><i aria-hidden="true"></i>상세 내용</button></div><div id="lesson-progress" aria-hidden="true"><span></span></div><div id="lesson-content"><main id="top">
+<header class="lesson-hero"><span class="flag">KV 캐시 프리퀄 · 한 문장으로 배우는 기초편 · 2026.12.22 보완</span><h1>K와 V는<br>왜 따로 있어야 할까?</h1><p>단어가 숫자 벡터가 되는 단계부터, 모델이 <strong>무엇을 찾아야 할지(Q)</strong>, <strong>어디가 관련 있는지(K)</strong>, <strong>찾은 곳에서 무엇을 가져올지(V)</strong>를 나누는 이유까지. 계산은 작게, 흐름은 끝까지.</p><p class="lesson-help">기본 화면에서는 개념, 주요 도식, 결과와 적용 방법을 먼저 읽습니다. 상단 상세 내용을 켜면 방법·심화·확인 문제를 한꺼번에 펼칠 수 있습니다. 각 항목은 따로 펼치거나 접을 수도 있습니다.</p><div class="vb-intro"><b>그림 중심 개정 · 2026.12.23</b><p>원문 Figure 번호·실험 결과에 연결한 해설을 추가했다. 자체 설명용 토큰 계산 예제는 논문의 실제 결과와 구분한다. 재사용 권리가 확인된 출판물만 이미지 내장; 나머지는 원문 링크와 재구성 수치·본문 도식으로 연결한다.</p></div></header>
+<nav aria-label="보고서 목차" class="lesson-toc"><b>읽는 순서</b><br><a href="#need">1. 왜 필요한가</a><a href="#vector">2. 글자에서 숫자로</a><a href="#three">3. Q·K·V 만들기</a><a href="#calculate">4. 손으로 계산</a><a href="#layer">5. 모델 안의 위치</a><a href="#token-trace">5-A. 다층 생성 과정</a><a href="#cache">6. KV 캐시로 연결</a><a href="#check">7. 확인 문제</a></nav>
+
+<section id="need" class="lesson-chapter" data-chapter-label="왜 Q·K·V인가"><div class="lesson-kicker"><span class="num">01장</span> 왜 Q·K·V인가</div><span class="tag">01 · 수식 없이 먼저</span><h2>“크다”만 보면 무엇이 큰지 모른다</h2>
+<div class="q-core"><small>핵심 질문</small>모델은 ‘크다’가 무엇을 가리키는지 어떻게 판단할까?</div><p>“로봇팔 흔들림 크다”라는 짧은 현장 메모를 보자. <b>크다</b>의 앞에 ‘흔들림’이 있으면 흔들림이 크다는 뜻이고, ‘소음’이 있으면 소음이 크다는 뜻이다. 모델은 ‘크다’ 위치를 읽을 때 주변에서 의미를 보태야 한다. <b>어텐션</b>은 가능한 위치 각각을 얼마나 참고할지 계산해 그 정보를 가져오는 방법이다.</p>
+<figure><div class="flow"><div><b>Q · 검색 조건</b><span>‘크다’ 위치에서 지금 어떤 정보가 필요한가?</span></div><div><b>K · 분류표</b><span>각 위치는 어떤 질문에 관련 있는가?</span></div><div><b>V · 꺼낼 내용</b><span>관련 있는 위치를 찾았다면, 어떤 정보를 얼마나 가져올까?</span></div></div><figcaption>도서관 비유. Q는 검색어, K는 검색에 쓰는 색인, V는 가져올 책의 내용이다.</figcaption></figure>
+<div class="note"><b>K와 V를 나누는 이유:</b> <em>잘 찾게 해주는 정보</em>와 <em>찾았을 때 전달할 정보</em>가 꼭 같지는 않다. ‘진동 관련’이라는 분류표가 알맞은 책을 찾게 해주지만, 진동의 원인이나 조치는 책 내용에 있다. K와 V는 같은 입력 위치에서 나오되 서로 다른 숫자 변환으로 만들어진다.</div>
+<p class="small">모델 안에 실제로 ‘흔들림을 찾아라’라는 문장이 생기거나 ‘관련/조치’ 칸이 정의되는 건 아니다. 이해를 위한 비유이고, 실제로는 학습된 숫자들이다.</p>
+<p><a href="#top" class="lesson-top">↑ 목차로 돌아가기</a></p></section>
+
+<section id="vector" class="lesson-chapter" data-chapter-label="토큰과 벡터"><div class="lesson-kicker"><span class="num">02장</span> 토큰과 벡터</div><span class="tag">02 · 출발점</span><h2>글자 → 토큰 → ID → 벡터</h2>
+<div class="q-core"><small>핵심 질문</small>글자가 모델이 계산할 수 있는 숫자로 바뀌는 과정은?</div><figure><div class="flow"><div><b>① 토큰화</b><span>문자열을 모델의 어휘 조각으로 나눈다.</span></div><div><b>② ID로 바꾸기</b><span>각 조각의 사전 번호를 찾는다.</span></div><div><b>③ 벡터 얻기</b><span>임베딩 표에서 해당 번호의 숫자 배열을 꺼낸다.</span></div><div><b>④ 층의 입력</b><span>순서 정보도 별도로 사용하고, 뒤 층은 앞 층이 문맥을 반영한 벡터를 받는다.</span></div></div><figcaption>첫 입력 쪽 설명. 실제 토큰 분할, 차원, 위치 표시 방식은 모델마다 다르다.</figcaption></figure>
+<p>예를 들어 ‘로봇팔’의 ID가 41, ‘흔들림’이 205라는 가상의 사전이 있다고 하자. 205가 41보다 크다고 ‘흔들림’의 의미가 더 강한 건 아니다. ID는 <b>주소</b>일 뿐이다. 모델이 계산하는 것은 그곳에서 꺼낸 <b>벡터</b>, 즉 여러 숫자를 묶은 것이다. 벡터는 <code>[1, 0, 1]</code>처럼 생겼지만 실제 차원이 훨씬 크고, 각 칸에 사람이 읽을 수 있는 고정 이름이 붙어 있지는 않다.</p>
+<div class="tokens" aria-label="세 토큰의 교육용 벡터"><span>1 · 로봇팔 → [1, 0, 1]</span><span>2 · 흔들림 → [0, 1, 1]</span><span class="hot">3 · 크다 → [1, 1, 1]</span></div>
+<p class="small">위는 다음 계산에 쓸 ‘어느 한 층의 입력 벡터’를 직접 정해놓은 가정이다. 실제 한국어 토큰 분할이나 임베딩을 추출한 결과가 아니다. 예제에서는 위치 처리·정규화 등은 생략한다.</p>
+<p><a href="#top" class="lesson-top">↑ 목차로 돌아가기</a></p></section>
+
+<section id="three" class="lesson-chapter" data-chapter-label="Q·K·V 만들기"><div class="lesson-kicker"><span class="num">03장</span> Q·K·V 만들기</div><span class="tag">03 · 숫자를 세 번 다르게 읽기</span><h2>입력 벡터 하나에서 Q·K·V 세 개가 나온다</h2>
+<div class="q-core"><small>핵심 질문</small>같은 입력 벡터로부터 어떻게 서로 다른 Q, K, V가 만들어질까?</div><p>‘크다’ 위치의 입력 벡터를 <strong>x = [1, 1, 1]</strong>이라고 하자. 어텐션 층에는 같은 x를 세 가지 역할로 바꾸는 서로 다른 숫자표가 있다. 그 표가 행렬 W이고, 벡터에 행렬을 곱하는 것을 <b>투영</b>이라고 한다. 어렵게 보이면 ‘같은 입력을 세 가지 렌즈로 바라본다’고 생각하면 된다.</p>
+<div class="formula">Q = x × W<sub>Q</sub>　　K = x × W<sub>K</sub>　　V = x × W<sub>V</sub></div>
+<p>행렬의 한 열에는 입력 숫자를 얼마씩 더하고 뺄지 적혀 있다. 예를 들어 W<sub>Q</sub>의 열이 <code>[1,0,0]</code>과 <code>[1,−1,0]</code>이라면, x를 두 열에 각각 곱해 더해서 Q = <code>[1,0]</code>을 얻는다. <b>같은 층에서는 모든 토큰에 같은 W 세 개</b>를 사용한다. 토큰마다 새 행렬을 만드는 것이 아니라, 입력 x가 다르니 결과가 다르다. 학습은 이 행렬들이 유용한 정보를 찾아 쓰도록 숫자를 바꿔가는 과정이다.</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">위치</th><th scope="col">입력 x</th><th scope="col">Q</th><th scope="col">K</th><th scope="col">V</th></tr></thead><tbody>
+<tr><th scope="row">로봇팔</th><td class="nums">[1, 0, 1]</td><td class="nums">[1, 1]</td><td class="nums">[0, 1]</td><td class="nums">[2, 0]</td></tr>
+<tr><th scope="row">흔들림</th><td class="nums">[0, 1, 1]</td><td class="nums">[0, −1]</td><td class="nums">[2, 0]</td><td class="nums">[0, 4]</td></tr>
+<tr><th scope="row">크다</th><td class="nums">[1, 1, 1]</td><td class="nums">[1, 0]</td><td class="nums">[1, 1]</td><td class="nums">[1, 1]</td></tr>
+</tbody></table></div>
+<details data-original-open="false" class="lesson-details"><summary><span class="lesson-pill">방법 자세히</span>선택 읽기: 가상의 W까지 직접 계산해보기</summary><div class="lesson-details-body"><p>행 벡터 x에 아래 3×2 행렬을 각각 곱한다. 예를 들어 ‘흔들림’의 x = [0, 1, 1]에 W<sub>K</sub>를 곱하면 두 번째 행 [1, 0]과 세 번째 행 [1, 0]을 더해 [2, 0]을 얻는다.</p><pre>W_Q = [[ 1, 1], [ 0,-1], [0,0]]
+W_K = [[-1, 1], [ 1, 0], [1,0]]
+W_V = [[ 1,-3], [-1, 1], [1,3]]</pre><p>의미를 학습한 실제 가중치가 아니라, 역할과 산수만 보이게 고른 행렬이다.</p></div></details>
+<p><a href="#top" class="lesson-top">↑ 목차로 돌아가기</a></p></section>
+
+<section id="calculate" class="lesson-chapter" data-chapter-label="가중합 실습"><div class="lesson-kicker"><span class="num">04장</span> 가중합 실습</div><span class="tag">04 · 이 자료의 핵심 실습</span><h2>‘크다’의 Q는 앞의 두 토큰을 얼마나 참고할까?</h2><figure class="vb-wrap"><div class="vb-label">원문 Figure · 그림으로 읽기</div><div class="vb-title">Fig. 2 · 종이에 계산한 Q·K·V가 실제 아키텍처에서 어디에 있나</div><div class="vb-link"><a href="https://arxiv.org/html/1706.03762v7#S3.F2">원문 그림 직접 보기 ↗</a> · 재배포 라이선스가 확인되지 않은 이미지이므로 저장소에는 내장하지 않음. 본문의 설명용 도식·원문 기반 수치로 오프라인 학습 가능.</div><figcaption class="vb-caption">Vaswani et al. (NeurIPS 2017), Attention Is All You Need · <a href="https://arxiv.org/html/1706.03762v7#S3.F2">원문 번호 및 그림</a> · 비독점 arXiv 라이선스: 개인 학습용 발췌만 내장; Git은 원문 링크 및 자체 재구성</figcaption><div class="vb-explain"><strong>① 그림을 이렇게 읽자</strong><p>왼쪽은 아래에서 위로 읽는다. Q와 K의 내적(MatMul) → 스케일링 → 필요하면 마스크 → Softmax → 오른쪽에서 올라오는 V와 두 번째 MatMul. 오른쪽 그림은 이 계산을 여러 헤드에서 병렬로 하고 결과를 Concat한 뒤 Linear로 다시 섞는 구조다.</p><strong>② 실제로 무엇을 말해 주나?</strong><p>우리의 작은 QKV 숫자 예제와 같은 길이다. 헤드마다 서로 다른 선형 변환을 학습한다. V는 관련도를 결정하는 K와 달리 가중합할 내용이다. 그림의 Mask(opt.)는 여러 종류 어텐션을 한 도식으로 일반화한 표현이다. 자기회귀 디코더에서는 인과 마스크가 필요하다.</p></div></figure>
+<div class="q-core"><small>핵심 질문</small>Q와 K가 정한 비중은 V에 어떤 영향을 줄까?</div><p>어텐션은 <b>한 위치의 Q</b>로 볼 수 있는 위치 각각의 <b>K</b>와 점수를 낸 다음, 그 순서를 이용해 <b>V</b>를 섞는다. 이번에는 ‘크다’의 Q = [1,0]만 꺼내 계산한다.</p>
+<h3>① Q와 K를 비교한다: 내적</h3>
+<p>같은 자리에 있는 숫자끼리 곱해서 더한다. 예를 들어 ‘흔들림’의 K = [2,0]이면 <code>1×2 + 0×0 = 2</code>. 아래처럼 세 위치에 대해 반복한다. 원 논문의 형태대로 Q와 K에 들어 있는 차원 수 2의 제곱근으로 나눈다. 계산에 넣는 숫자가 지나치게 커지는 것을 줄이기 위한 단계다.</p>
+<div class="tablewrap worked"><table><thead><tr><th scope="col">비교할 K</th><th scope="col">내적</th><th scope="col">÷ √2</th><th scope="col">다음 단계의 비중</th></tr></thead><tbody>
+<tr><th scope="row">로봇팔 [0, 1]</th><td class="nums">1×0 + 0×1 = 0</td><td class="nums">0.000</td><td class="nums">14.0%</td></tr>
+<tr><th scope="row">흔들림 [2, 0]</th><td class="nums">1×2 + 0×0 = 2</td><td class="nums">1.414</td><td class="nums">57.6%</td></tr>
+<tr><th scope="row">크다 [1, 1]</th><td class="nums">1×1 + 0×1 = 1</td><td class="nums">0.707</td><td class="nums">28.4%</td></tr></tbody></table></div>
+<h3>② 점수를 합이 1인 비중으로 바꾼다: softmax</h3>
+<p>0, 1.414, 0.707 그대로는 합이 1이 아니다. softmax는 각 값에 지수 함수를 적용한 뒤 그 합으로 나눈다. 이 예에서는 대략 <code>[1.00, 4.11, 2.03] ÷ 7.14</code>다. 높은 점수를 더 큰 비중으로 바꾸되 ‘하나만 고르고 끝’은 아니다.</p>
+<figure><div class="bars"><span>로봇팔</span><div class="rail" aria-hidden="true"><span style="width:14%"></span></div><b>14.0%</b><span>흔들림</span><div class="rail" aria-hidden="true"><span style="width:57.6%"></span></div><b>57.6%</b><span>크다</span><div class="rail" aria-hidden="true"><span style="width:28.4%"></span></div><b>28.4%</b></div><figcaption>‘크다’ 위치가 이 층의 한 헤드에서 세 위치의 V를 섞는 비중. 정답 확률이나 문장 전체의 설명이 아니다.</figcaption></figure>
+<h3>③ 비중은 그대로 두고, 이번엔 V를 섞는다</h3>
+<div class="formula">0.140 × [2,0] + 0.576 × [0,4] + 0.284 × [1,1] ≈ [0.564, 2.588]</div>
+<p>이것이 ‘크다’ 위치에 대해 이 헤드가 내는 <strong>문맥 정보 벡터</strong>다. 단어도, 점수 57.6%도, 로봇팔의 흔들림 계측값도 아니다. 이후 다른 헤드의 결과와 합치고, 원래 입력을 이어주는 경로와 추가 변환을 통해 다음 층으로 넘긴다.</p>
+<div class="note mist"><b>K가 같고 V만 달라지면?</b> ‘흔들림’의 V를 [0,4]에서 [0,8]로 바꾼 가상 비교에서는, K와 Q가 그대로라 세 비중은 그대로다. 하지만 결과의 두 번째 칸은 2.588에서 약 4.892로 바뀐다. <b>K는 얼마나 가져올지, V는 무엇이 들어올지</b>의 차이다. 실제 모델에서 이 둘을 독립적으로 조작한다는 뜻은 아니다.</div>
+<details data-original-open="false" class="lesson-details"><summary><span class="lesson-pill">방법 자세히</span>선택 읽기: 방금 계산을 논문 기호에 대응시키기</summary><div class="lesson-details-body"><p><code>softmax(QKᵀ / √d<sub>k</sub>) V</code>. 행렬로 한 번에 적으면 여러 위치의 Q로 같은 계산을 한다. 행 하나가 ‘어느 위치가’, 열 하나가 ‘어느 위치를’ 보는 경우다. 본문의 예시는 그중 ‘크다’에 해당하는 한 행만 계산했다.</p></div></details>
+<p><a href="#top" class="lesson-top">↑ 목차로 돌아가기</a></p></section>
+
+<section id="layer" class="lesson-chapter" data-chapter-label="Transformer 층"><div class="lesson-kicker"><span class="num">05장</span> Transformer 층</div><span class="tag">05 · 실제 LLM을 볼 때</span><h2>토큰마다, 여러 헤드와 여러 층에서 반복한다</h2><figure class="vb-wrap"><div class="vb-label">원문 Figure · 그림으로 읽기</div><div class="vb-title">Fig. 1 · 원조 Transformer의 전체 구조</div><div class="vb-link"><a href="https://arxiv.org/html/1706.03762v7#S3.F1">원문 그림 직접 보기 ↗</a> · 재배포 라이선스가 확인되지 않은 이미지이므로 저장소에는 내장하지 않음. 본문의 설명용 도식·원문 기반 수치로 오프라인 학습 가능.</div><figcaption class="vb-caption">Vaswani et al. (NeurIPS 2017), Attention Is All You Need · <a href="https://arxiv.org/html/1706.03762v7#S3.F1">원문 번호 및 그림</a> · 비독점 arXiv 라이선스: 개인 학습용 발췌만 내장; Git은 원문 링크 및 자체 재구성</figcaption><div class="vb-explain"><strong>① 그림을 이렇게 읽자</strong><p>아래에서 위로 읽자. 왼쪽 입력 임베딩 → 인코더 N회 반복, 오른쪽은 출력 임베딩(한 칸 이동) → 마스크 자기어텐션 → 왼쪽 인코더에서 온 K,V를 참조하는 교차어텐션 → FFN → Linear/Softmax. Add &amp; Norm은 잔차 연결과 정규화다.</p><strong>② 실제로 무엇을 말해 주나?</strong><p>원 논문은 번역용 encoder-decoder 구조다. 오늘날 decoder-only LLM에서는 인코더와 교차어텐션 없이 인과 자기어텐션 블록을 여러 번 통과한다. 따라서 모든 블록을 그대로 LLM으로 이해하면 안 된다. LM Head의 확률은 어텐션 가중치와 별개다.</p></div></figure><figure class="vb-wrap"><div class="vb-label">원문 Figure · 그림으로 읽기</div><div class="vb-title">Fig. 4 · 학습 후 실제 어텐션의 연결을 들여다보기</div><div class="vb-link"><a href="https://arxiv.org/html/1706.03762v7#Sx1.F4">원문 그림 직접 보기 ↗</a> · 재배포 라이선스가 확인되지 않은 이미지이므로 저장소에는 내장하지 않음. 본문의 설명용 도식·원문 기반 수치로 오프라인 학습 가능.</div><figcaption class="vb-caption">Vaswani et al. (NeurIPS 2017), Attention Is All You Need · <a href="https://arxiv.org/html/1706.03762v7#Sx1.F4">원문 번호 및 그림</a> · 비독점 arXiv 라이선스: 개인 학습용 발췌만 내장; Git은 원문 링크 및 자체 재구성</figcaption><div class="vb-explain"><strong>① 그림을 이렇게 읽자</strong><p>인코더 6층 중 5층의 어텐션 시각화다. 첫 그림은 head 5 전체 연결, 두 번째는 단어 its에서 나오는 head 5·6의 연결만 보인 것이다. 특정 앞 단어에 집중하는 선과 다른 단어들에 약하게 연결되는 선을 비교한다.</p><strong>② 실제로 무엇을 말해 주나?</strong><p>헤드들이 문장 안의 관계를 다르게 포착했다는 정성적 사례다. 원조 인코더라 미래 위치를 볼 수 있다. 디코더 인과 마스크 예시가 아니며, 어텐션 선이 굵다고 모델의 유일한 판단 근거라고 해석하지 않는다.</p></div></figure><div class="vb-chart"><h4>Table 3(A) · 같은 계산량 조건에서 attention head 수 비교</h4><div class="vb-bar"><span>1 head</span><span class="vb-track"><i style="width:83.00%"></i></span><b>24.9 BLEU</b></div><div class="vb-bar"><span>4 heads</span><span class="vb-track"><i style="width:85.00%"></i></span><b>25.5 BLEU</b></div><div class="vb-bar"><span>8 heads</span><span class="vb-track"><i style="width:86.00%"></i></span><b>25.8 BLEU</b></div><div class="vb-bar"><span>16 heads</span><span class="vb-track"><i style="width:86.00%"></i></span><b>25.8 BLEU</b></div><div class="vb-bar"><span>32 heads</span><span class="vb-track"><i style="width:84.67%"></i></span><b>25.4 BLEU</b></div><p class="vb-caption"><a href="https://arxiv.org/html/1706.03762v7#S6.T3">원문 수치</a> · 자체 재시각화. WMT 영어→독일어 개발셋 newstest2013. BLEU 높을수록 좋다. 헤드 수를 늘리면서 각 헤드 차원을 달리하여 계산량을 유지한 실험. 무조건 헤드가 많을수록 좋은 것은 아니다. KV 캐시 속도나 현대 LLM 정확도 비교 아님.</p></div>
+<div class="q-core"><small>핵심 질문</small>각 토큰은 어떤 정보를 어디까지 읽고 다음 층으로 보낼까?</div><div class="cards"><div><b>Self-attention</b><p>Q·K·V가 같은 입력 시퀀스에서 나온다. 같은 문장 안을 본다는 뜻이지, Q=K=V라는 뜻은 아니다.</p></div><div><b>멀티헤드</b><p>같은 위치도 여러 관점의 어텐션을 가진다. 이 가이드는 그중 한 헤드만 계산했다. 특정 헤드가 항상 ‘문법’만 본다고 단정할 수 없다.</p></div><div><b>여러 층</b><p>앞 층에서 섞인 문맥이 다음 층의 입력이 되므로, 같은 단어라도 문장과 층이 다르면 그 위치의 Q·K·V가 달라질 수 있다.</p></div></div>
+<h3>왜 처음 읽는 토큰이 뒤를 미리 보지 못하나?</h3>
+<p>일반적인 자기회귀 디코더는 <b>미래 가리기(causal mask)</b>를 쓴다. ‘로봇팔’ 위치는 자기 자신만, ‘흔들림’은 앞의 ‘로봇팔’과 자신을, ‘크다’는 세 위치 전부를 볼 수 있다. 이때 마지막 위치까지 처리한 표현으로 <em>다음</em> 토큰을 예측한다. 이미 입력으로 들어온 ‘크다’의 Q는 그 위치의 문맥을 만드는 데 쓰인 것이다. 아직 뽑지 않은 다음 토큰이 자기 Q를 앞서 만드는 게 아니다.</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">Q를 만드는 위치</th><th scope="col">로봇팔 K·V</th><th scope="col">흔들림 K·V</th><th scope="col">크다 K·V</th></tr></thead><tbody><tr><th scope="row">로봇팔</th><td>읽음</td><td>가림</td><td>가림</td></tr><tr><th scope="row">흔들림</th><td>읽음</td><td>읽음</td><td>가림</td></tr><tr><th scope="row">크다</th><td>읽음</td><td>읽음</td><td>읽음</td></tr></tbody></table></div>
+<p class="small">이 표는 전역 causal self-attention의 예다. VLM의 시각 인코더나 양방향 인코더가 같은 방식으로 가려야 한다는 뜻은 아니다.</p>
+<p><a href="#top" class="lesson-top">↑ 목차로 돌아가기</a></p></section>
+
+
+<section id="token-trace" class="lesson-chapter" data-chapter-label="다층 토큰 흐름">
+<div class="lesson-kicker"><span class="num">06장</span> 다층 토큰 흐름</div><span class="tag trace-kicker">추가 설명 · 한 번의 생성, 두 개 층, 다음 생성까지</span>
+<h2>토큰이 하나씩 늘어날 때, KV 캐시는 정확히 어디에서 쓰이나?</h2>
+<div class="q-core"><small>핵심 질문</small>새 토큰 하나가 더해질 때 각 층에서 무엇을 계산하고 무엇을 재사용할까?</div><p><strong>전체 입력은 병렬로 처리하고, 출력은 토큰 하나씩 생성한다.</strong> 그런데 과거 토큰의 K·V가 왜 바뀌지 않는지, 한 층의 출력이 다음 층에서 어떻게 사용되는지까지 연결해야 캐시가 이해된다. 여기서는 일반적인 전역 causal self-attention 기반 디코더 LLM을 2개 블록·한 헤드로 단순화한다. 단어 하나를 토큰 하나로 취급하고, 수치와 생성 결과는 설명용 예시다.</p>
+<div class="trace-step"><h3>01. 세 토큰이 들어오면: Q, K, V는 총 9개</h3>
+<div class="trace-tokens"><span>A · 로봇팔이</span><span>B · 크게</span><span>C · 흔들린다</span></div>
+<p>한 층의 입력 벡터가 3개라면 해당 층의 서로 다른 학습된 행렬 W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub>를 각각 적용한다. Q·K·V는 서로 다른 역할의 벡터지, 세 개의 별도 문장이 아니다.</p>
+<div class="trace-scroll"><table><thead><tr><th>입력</th><th>Q (비교 요청)</th><th>K (비교 기준)</th><th>V (섞을 정보)</th></tr></thead><tbody><tr><th>A</th><td>Q<sub>A</sub></td><td>K<sub>A</sub></td><td>V<sub>A</sub></td></tr><tr><th>B</th><td>Q<sub>B</sub></td><td>K<sub>B</sub></td><td>V<sub>B</sub></td></tr><tr><th>C</th><td>Q<sub>C</sub></td><td>K<sub>C</sub></td><td>V<sub>C</sub></td></tr></tbody></table></div>
+<p><strong>C 위치의 Q가 주체</strong>라는 말은 C 위치의 출력 벡터를 업데이트한다는 뜻이다. Q<sub>C</sub>와 모든 허용된 K를 내적하고 (스케일링 후 softmax), 그 가중치로 V를 섞는다.</p>
+<div class="trace-math">C의 점수 → softmax → [0.60, 0.10, 0.30]<br>C의 Attention 출력 = 0.60 × V<sub>A</sub> + 0.10 × V<sub>B</sub> + 0.30 × V<sub>C</sub></div>
+<p class="trace-caption">비율은 가상 값이다. 가중합 결과도 벡터다. 개별 차원이 문자 그대로 '로봇팔'이나 '속도'를 뜻하거나 이 비중이 최종 판단의 인과적 기여도인 것은 아니다.</p>
+</div>
+<div class="trace-step"><h3>02. Causal Mask: 동시에 계산해도 미래를 보지는 않는다</h3><aside class="shelf-related"><strong>연결해서 읽기</strong><a class="shelf-inline" href="KV-Cache.html#token-trace">KV 캐시 특집 ↗</a></aside>
+<p>각 행은 업데이트할 토큰의 Q, 각 열은 참고할 K·V 위치다. ✓는 허용, ×는 가림이다. 학습에서 A까지의 결과로 B를 예측하도록 하는데, A 위치가 이미 B를 읽으면 정답을 미리 보는 셈이다. 그래서 가려진 점수는 softmax 전에 −∞로 처리해 가중치를 0으로 만든다.</p>
+<div class="trace-scroll"><table class="trace-mask" aria-label="세 토큰의 인과 마스크"><thead><tr><th>Q ＼ KV</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>
+<tr><th>A</th><td class="allowed">✓</td><td class="blocked">×</td><td class="blocked">×</td></tr>
+<tr><th>B</th><td class="allowed">✓</td><td class="allowed">✓</td><td class="blocked">×</td></tr>
+<tr><th>C</th><td class="allowed">✓</td><td class="allowed">✓</td><td class="allowed">✓</td></tr></tbody></table></div>
+<p>이 규칙은 모든 디코더 층에서 반복된다. 두 번째 층도 첫 번째 층의 A 출력에서 B·C·미래 D 정보를 받을 수 없다. 따라서 뒤에 D를 덧붙여도 기존 A·B·C의 과거 출력과 K·V는 변하지 않는다. 이것이 재사용의 근거다.</p>
+</div>
+<div class="trace-step"><h3>03. 한 Transformer 블록을 통과하면 무엇이 나올까?</h3><aside class="shelf-related"><strong>연결해서 읽기</strong><a class="shelf-inline" href="KV-Cache.html#token-trace">KV 캐시 특집 ↗</a></aside>
+<div class="trace-grid"><div class="trace-box"><strong>입력</strong>3개 토큰 × 4,096차원<br>각 위치의 입력 벡터</div><div class="trace-box"><strong>블록 내부</strong>QKV → Attention 가중합 → 출력 투영 → 잔차·정규화·FFN 등</div><div class="trace-box"><strong>출력</strong>3개 토큰 × 4,096차원<br>문맥이 반영된 벡터</div></div>
+<p>토큰 수와 모델의 hidden dimension은 유지되지만 숫자들이 달라진다. 다음 블록은 이 출력에서 자기 층의 Q·K·V를 새로 만든다. 32층 모델이라면 32번의 층별 갱신을 하는 셈이다. Q/K/V 개별 차원과 헤드 수, 정규화 위치는 실제 모델 구조에 따라 다를 수 있다.</p>
+</div>
+<div class="trace-step"><h3>04. Prefill: 입력 A B C를 두 층에 한꺼번에 통과시킨다</h3>
+<div class="trace-tokens"><span>A₀</span><span>B₀</span><span>C₀</span></div>
+<div class="trace-arrow">↓ 최초 임베딩·위치 정보</div>
+<div class="trace-box"><strong>Transformer 1층</strong>세 위치의 QKV를 병렬 계산하고 인과 마스크를 적용한다.<span class="cache-row">1층 캐시 = (K,V)₁[A, B, C]</span></div>
+<div class="trace-arrow">↓ A₁ · B₁ · C₁ (세 출력 벡터)</div>
+<div class="trace-box"><strong>Transformer 2층</strong>A₁·B₁·C₁에서 2층 QKV를 새로 계산한다.<span class="cache-row">2층 캐시 = (K,V)₂[A, B, C]</span></div>
+<div class="trace-arrow">↓ A₂ · B₂ · C₂ (세 최종 벡터)</div>
+<div class="trace-box"><strong>LM Head → D 생성</strong>첫 답을 생성할 때 마지막 위치 C₂를 사용해 어휘 점수를 구한다.</div>
+<p>LM Head(Language Model Head)는 가령 4,096차원 벡터에 100,000개 어휘 각각의 점수를 출력하는 학습된 선형 변환이다. 점수(logits)를 softmax로 확률로 바꿀 수 있고, 생성 전략에 따라 다음 토큰을 선택한다.</p>
+<div class="trace-prob"><span>따라서</span><i><b style="width:55%"></b></i><b>55%</b><span>그러나</span><i><b style="width:15%"></b></i><b>15%</b><span>즉</span><i><b style="width:10%"></b></i><b>10%</b><span>기타 합</span><i><b style="width:20%"></b></i><b>20%</b></div>
+<p class="trace-caption">D = '따라서'로 선택했다고 가정한다. 아직 D는 Transformer를 통과하지 않았으므로 캐시에는 A·B·C만 있다. 확률은 설명용이며 실제 모델은 단어보다 잘게 토큰화할 수 있다.</p>
+</div>
+<div class="trace-step"><h3>05. Decode: 새 토큰 D만 계산하지만 모든 층을 거친다</h3>
+<div class="trace-tokens"><span>A</span><span>B</span><span>C</span><span class="new">D · 따라서</span></div>
+<div class="trace-scroll"><table class="trace-mask" aria-label="D가 추가된 인과 마스크"><thead><tr><th>Q ＼ KV</th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody><tr><th>A</th><td class="allowed">✓</td><td class="blocked">×</td><td class="blocked">×</td><td class="blocked">×</td></tr><tr><th>B</th><td class="allowed">✓</td><td class="allowed">✓</td><td class="blocked">×</td><td class="blocked">×</td></tr><tr><th>C</th><td class="allowed">✓</td><td class="allowed">✓</td><td class="allowed">✓</td><td class="blocked">×</td></tr><tr><th>D</th><td class="allowed added">✓</td><td class="allowed added">✓</td><td class="allowed added">✓</td><td class="allowed added">✓</td></tr></tbody></table></div>
+<p>전체 마스크를 그려 보면 앞의 3행은 그대로다. 실제 캐시 추론은 새 D행만 계산하므로 과거 Q가 필요 없고, 기존 K·V는 다시 계산하지 않아도 된다.</p>
+<div class="trace-tokens"><span class="new">D₀ · 새 입력 임베딩</span></div>
+<div class="trace-arrow">↓</div>
+<div class="trace-box"><strong>1층 · D₀에서 새 Q₁(D), K₁(D), V₁(D) 계산</strong>Q₁(D)가 1층의 K₁(A,B,C,D)와 비교 → 1층의 V₁(A,B,C,D)를 가중합 → D₁ 출력.<span class="cache-row">1층 캐시: 기존 [A B C] + 새 <b>D</b></span></div>
+<div class="trace-arrow">↓ D₁ (다음 블록으로 전달되는 새 벡터 하나)</div>
+<div class="trace-box"><strong>2층 · D₁에서 새 Q₂(D), K₂(D), V₂(D) 계산</strong>Q₂(D)가 <em>2층</em>의 K₂(A,B,C,D)와 비교 → 2층 V₂(A,B,C,D)를 가중합 → D₂ 출력.<span class="cache-row">2층 캐시: 기존 [A B C] + 새 <b>D</b></span></div>
+<div class="trace-arrow">↓ D₂</div>
+<div class="trace-box"><strong>LM Head → E 생성</strong>다음 토큰 E = '이동'을 선택했다고 하자. 아직 E의 KV는 없다.</div>
+<div class="trace-key"><b>캐시는 층마다 별도다.</b> 2층에서 1층 K·V를 가져오는 것이 아니다. 1층 출력 D₁이 2층으로 넘어가고 2층은 자기 K·V 캐시를 읽는다. 과거 Q는 과거 행의 Attention 연산에 이미 사용되었으므로 저장할 필요가 없다.</div>
+</div>
+<div class="trace-step"><h3>06. 같은 흐름을 끝까지 반복하는 자기회귀 생성</h3>
+<div class="trace-scroll"><table class="trace-compare"><thead><tr><th>이번에 처리</th><th>연산 완료 후 각 층 캐시</th><th>LM Head가 선택</th></tr></thead><tbody>
+<tr><td>A B C (Prefill)</td><td>A B C</td><td>D · 따라서</td></tr>
+<tr><td>D (Decode)</td><td>A B C D</td><td>E · 이동</td></tr>
+<tr><td>E (Decode)</td><td>A B C D E</td><td>F · 속도를</td></tr>
+<tr><td>F (Decode)</td><td>A B C D E F</td><td>G · 줄인다</td></tr></tbody></table></div>
+<p>매번 선택된 토큰을 다음 스텝의 입력으로 넣고 EOS(종료 토큰)나 기타 종료 조건에 도달할 때 멈춘다. 처음에 두 문장 전체를 입력했다면 모두 prefill에서 병렬로 계산한다. 모델이 답변을 생성하면서 문장을 끝내고 새 문장으로 넘어갈 때는 계속 한 토큰씩 생성한다. 문장 경계에서 캐시가 자동으로 초기화되는 것은 아니다.</p>
+<div class="trace-grid"><div class="trace-box"><strong>캐시가 없으면</strong>A B C → A B C D → A B C D E를 매번 모든 층에서 다시 계산</div><div class="trace-box"><strong>캐시가 있으면</strong>A B C를 prefill한 뒤 D → E만 각각 새로 계산. 과거 KV를 계속 읽음</div></div>
+<p>별도의 새로운 사용자 질문에서도 이전 시퀀스와 같은 접두부(prefix)를 엔진이 보존한 경우 해당 부분을 재사용할 수 있다. 신규 질문 토큰은 함께 prefill한다. 과거 문맥을 중간에서 수정하거나 캐시가 제거되면 필요한 부분은 다시 계산해야 한다.</p>
+</div>
+<div class="trace-key"><b>결론:</b> 새 토큰은 모든 레이어를 통과하며 각 레이어의 과거 K·V에 Attention을 한다. 새 토큰의 K·V만 만들어 기존 캐시에 덧붙인다. 기존 토큰에 대한 투영·Attention·FFN을 반복하지 않으므로 계산량을 줄이지만, 과거 KV 읽기와 새 Attention 연산은 남고 캐시는 토큰 길이만큼 커진다.</div>
+<p class="trace-caption">VLM의 시각 인코더에도 반드시 동일한 인과 마스크가 적용되는 것은 아니다. 위 설명은 디코더의 일반적인 전역 인과 Attention으로 한정한다. VLA는 이런 문맥 표현을 행동 토큰 또는 별도 연속 행동 head·action expert에 연결할 수 있지만 구체적 구조는 모델마다 다르다. 설비 제어에는 별도 검증과 승인 경계가 필요하다.</p>
+<p class="trace-caption">참고: <a href="https://arxiv.org/html/1706.03762#S3.SS2">Attention Is All You Need §3.2</a> · <a href="https://huggingface.co/docs/transformers/main/cache_explanation">Hugging Face KV cache 설명</a>. 위 도식은 입문용 재구성이다.</p>
+<p><a href="#top" class="lesson-top">↑ 목차로 돌아가기</a></p></section>
+
+<section id="cache" class="lesson-chapter" data-chapter-label="KV 캐시"><div class="lesson-kicker"><span class="num">07장</span> KV 캐시</div><span class="tag">06 · 기존 캐시 자료로 돌아가기 전</span><h2>왜 Q는 쌓아두지 않고 K와 V를 쌓을까?</h2><figure class="vb-wrap"><div class="vb-label">원문 Figure · 그림으로 읽기</div><div class="vb-title">Fig. 3 · VLM도 토큰을 쓰지만 위치가 다르다</div><div class="vb-link"><a href="https://arxiv.org/html/2409.12191v2#S2.F3">원문 그림 직접 보기 ↗</a> · 재배포 라이선스가 확인되지 않은 이미지이므로 저장소에는 내장하지 않음. 본문의 설명용 도식·원문 기반 수치로 오프라인 학습 가능.</div><figcaption class="vb-caption">Wang et al. (2024; ICLR 2025), Qwen2-VL · <a href="https://arxiv.org/html/2409.12191v2#S2.F3">원문 번호 및 그림</a> · 비독점 arXiv 라이선스: 개인 학습용 발췌만 내장; Git은 원문 링크 및 자체 재구성</figcaption><div class="vb-explain"><strong>① 그림을 이렇게 읽자</strong><p>왼쪽 개 사진 영상에서 시간·높이·너비 인덱스를 세 개의 숫자로 나타낸다. 오른쪽 이어지는 텍스트는 세 축의 위치가 동일하게 증가한다. M-RoPE가 이 위치 정보를 어텐션의 Q/K에 반영한다.</p><strong>② 실제로 무엇을 말해 주나?</strong><p>시각 토큰과 텍스트 토큰이 함께 디코더에 들어간다. 새 영상은 위치 숫자가 같아도 내용이 달라질 수 있다. 이전 KV를 그대로 쓰는 근거가 되지 않는다. 이 그림은 위치 표현이며 캐시 재사용 평가 그림은 아니다.</p></div></figure>
+<div class="q-core"><small>핵심 질문</small>앞서 읽은 K·V는 왜 재사용하고 Q는 다시 계산할까?</div><p>교실에서 앞사람들이 이미 써 둔 색인(K)과 메모(V)가 있다. 새로운 사람이 와서 그 자료를 살펴볼 때 필요한 것은 <b>새 사람의 질문 Q</b>와 <b>앞사람들의 K·V</b>다. 앞사람이 예전에 어떤 질문 Q를 했는지 다시 읽을 필요는 없다. 그들의 질문으로 계산한 결과는 이미 해당 위치의 처리에 쓰였다.</p>
+<figure><div class="flow"><div><b>1. 입력 3개 처리</b><span>각 층에 로봇팔·흔들림·크다의 K·V를 저장하고 첫 출력 토큰을 뽑는다.</span></div><div><b>2. 첫 출력 토큰을 다시 입력</b><span>그 위치의 새 Q·K·V만 계산한다. 이 Q가 이전 K 및 자기 K로 비중을 내고 V를 읽는다.</span></div><div><b>3. 계속 생성</b><span>방금 만든 K·V도 뒤를 위해 보관한다. 오래된 K·V를 매번 새로 만들진 않는다.</span></div></div><figcaption>한 층의 설명을 전체 디코더 층에서 반복한다. 과거 K·V는 다시 계산하지 않아도 읽어야 하므로, 문맥이 길어져도 모든 비용이 고정된다는 뜻은 아니다.</figcaption></figure>
+<div class="note"><b>왜 과거 K·V가 그대로인가?</b> 미래 가리기 때문에 앞 위치는 나중에 붙는 토큰을 볼 수 없다. 같은 모델·같은 시작 문맥이면 뒤에만 더 붙여도 앞 위치의 표현을 그대로 재사용할 수 있다. 반대로 <em>중간을 고쳐 쓰면</em>, 그 앞까지는 후보지만 바꾼 곳과 그 뒤의 표현은 일반적으로 새 문맥에 맞춰 다시 계산해야 한다.</div>
+<h3>VLM에서는 시각 토큰도 같은가?</h3><aside class="shelf-related"><strong>연결해서 읽기</strong><a class="shelf-inline" href="VLM-03.html#c2">VLM 03 · 시각·언어 연결과 토큰 압축 ↗</a></aside>
+<p>Qwen2-VL처럼 이미지에서 뽑은 시각 토큰을 언어 디코더에 넣는 구조를 보자. 디코더는 그 시각 토큰 위치의 K·V를 만들고, 뒤의 질문이나 답변 위치의 Q가 그 K·V를 읽을 수 있다. <strong>사진을 처음에 토큰으로 바꾼 시각 인코더 계산</strong>과 <strong>디코더의 K·V 계산</strong>은 서로 다르다. 예를 들어 고정 작업 규칙은 그대로인데 새 카메라 화면이 들어오면, 지원 엔진에서 규칙의 일치한 앞부분은 재사용 후보지만 새 화면의 시각 입력 처리는 필요하다.</p>
+<p class="small">복습할 질문: 기존 KV 특집의 PagedAttention은 K·V를 <b>어디에 놓는지</b>, Qwen2-VL은 디코더가 <b>무엇을 입력으로 읽는지</b>, CacheBlend는 문서가 중간에서 반복될 때 <b>어떤 K·V를 다시 만드는지</b>를 다룬다.</p>
+<p><a href="#top" class="lesson-top">↑ 목차로 돌아가기</a></p></section>
+
+<section id="check" class="lesson-chapter" data-chapter-label="확인 문제"><div class="lesson-kicker"><span class="num">08장</span> 확인 문제</div><span class="tag">07 · 1분 확인</span><h2>이 세 문장이 답해지면 KV 캐시로 넘어가도 된다</h2>
+<div class="q-core"><small>핵심 질문</small>Q, K, V와 캐시의 관계를 직접 설명할 수 있을까?</div><details data-original-open="false" class="lesson-details lesson-check"><summary><span class="lesson-pill">확인 문제</span>Q가 달라지고 과거 K·V는 같다면 결과가 바뀔까?</summary><div class="lesson-details-body"><p>바뀔 수 있다. 새 Q는 같은 K에도 다른 비중을 주므로 같은 V를 다르게 섞는다. 책은 같아도 질문이 달라지면 같은 자료에서 다른 내용을 골라 읽는 것과 같다.</p></div></details>
+<details data-original-open="false" class="lesson-details lesson-check"><summary><span class="lesson-pill">확인 문제</span>캐시에 들어 있는 V는 확정된 답 문장인가?</summary><div class="lesson-details-body"><p>아니다. 입력 위치별·어텐션 층별로 계산한 숫자 벡터다. 새 Q에 따라 그중 어떤 비중을 쓸지 다시 정한다.</p></div></details>
+<details data-original-open="false" class="lesson-details lesson-check"><summary><span class="lesson-pill">확인 문제</span>‘크다’가 ‘흔들림’에 57.6%를 주었다. 모델이 그 단어 때문에 최종 답을 냈다고 봐도 될까?</summary><div class="lesson-details-body"><p>아니다. 교육용 예제의 한 층·한 헤드·한 위치의 V 혼합 비중이다. 다른 헤드와 층, 잔차 경로, 후속 변환도 최종 답에 영향을 준다.</p></div></details>
+<p class="small">원문 읽기 · <a href="https://arxiv.org/html/1706.03762#S3.SS2">Attention Is All You Need, 어텐션 §3.2</a> · <a href="https://arxiv.org/html/1706.03762#S3.SS4">임베딩 §3.4</a> · <a href="https://huggingface.co/docs/transformers/main/cache_explanation">Hugging Face, KV 캐시</a> · <a href="https://arxiv.org/html/2409.12191#S2">Qwen2-VL, 모델 구조 §2</a></p>
+<p><a href="#top">↑ 처음으로</a></p>
+</section><footer>독립 HTML 입문 자료 · 숫자·문장·도식은 이해를 위한 예시이며, 실제 모델 추론을 재현한 결과는 아닙니다.</footer></main></div><script>
+(function(){
+ const button=document.getElementById('lesson-toggle'), root=document.getElementById('lesson-content');
+ if(!button || !root) return;
+ const details=[...root.querySelectorAll('details')], chapters=[...root.querySelectorAll('.lesson-chapter')], links=[...document.querySelectorAll('.lesson-tabs a')];
+ function changeMode(expand){
+   document.body.classList.toggle('detailed',expand); root.classList.toggle('detailed',expand);
+   button.setAttribute('aria-checked',String(expand));
+   details.forEach(d=>{if(d.dataset.originalOpen==='true' && !expand) d.open=true;else d.open=expand});
+ }
+ button.addEventListener('click',()=>changeMode(button.getAttribute('aria-checked')!=='true'));
+ let scheduled=false, current='';
+ function update(){
+   scheduled=false;
+   const height=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+   document.querySelector('#lesson-progress > span').style.width=(100*Math.max(0,Math.min(1,window.scrollY/height)))+'%';
+   const off=document.getElementById('lesson-topbar').offsetHeight+35;
+   let active=chapters[0] ? chapters[0].id : '';
+   for(const s of chapters){if(s.getBoundingClientRect().top<=off) active=s.id;else break}
+   if(active===current)return;current=active;
+   links.forEach(a=>{
+      if(a.getAttribute('href')==='#'+active) a.setAttribute('aria-current','location');
+      else a.removeAttribute('aria-current');
+   });
+ }
+ function requestUpdate(){if(!scheduled){scheduled=true;requestAnimationFrame(update)}}
+ window.addEventListener('scroll',requestUpdate,{passive:true});
+ window.addEventListener('resize',requestUpdate,{passive:true});
+ details.forEach(d=>d.addEventListener('toggle',requestUpdate));
+ window.addEventListener('beforeprint',()=>{details.forEach(d=>d.dataset.printState=String(d.open));details.forEach(d=>d.open=true)});
+ window.addEventListener('afterprint',()=>{details.forEach(d=>d.open=d.dataset.printState==='true')});
+ // Keep existing chapter / reading navigation anchors meaningful on initial load.
+ update();
+})();
+</script><div id="vb-zoom" class="vb-zoom" role="dialog" aria-label="그림 확대"><button class="vb-close" aria-label="확대 닫기">닫기</button><img alt="확대한 원문 그림"></div><script>(()=>{const z=document.getElementById('vb-zoom');document.querySelectorAll('.vb-panel[data-zoom]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();z.querySelector('img').src=a.querySelector('img').src;z.classList.add('open')}));z.addEventListener('click',()=>z.classList.remove('open'));document.addEventListener('keydown',e=>{if(e.key==='Escape')z.classList.remove('open')})})();</script><section id="shelf-tech-lab"><div class="ey">TECHNICAL LAB · 계산을 직접 따라가기</div><h2>Q와 K의 내적이 V의 혼합 비율로 바뀌는 과정</h2><div class="math">Attention(Q,K,V) = softmax(QKᵀ/√dₖ)V</div><p>Q: 현재 위치의 질의 벡터 · K: 각 참고 위치의 키 · V: 전달할 값 벡터 · dₖ: 키 벡터 폭. 아래는 dₖ=2, Q=[q,1], K₁=[1,0], K₂=[0,1], V₁=[2,0], V₂=[0,4]인 합성 예시다.</p><label for="shelf-lab-range">질의 첫 좌표 q · <span id="shelf-lab-value">1</span></label><input type="range" id="shelf-lab-range" min="-3" max="3" step="0.1" value="1"><div id="shelf-lab-output" class="lab-output" aria-live="polite"></div><details><summary>의사코드 · 계산과 검증 절차</summary><pre>1. 슬라이더에서 합성 입력 v를 읽는다.
+2. 위 수식과 고정된 정의로 결과를 계산한다.
+3. 입력을 바꿔 어떤 항이 변하고 어떤 항이 고정되는지 확인한다.</pre><p>실제 학습 모델을 호출하지 않는 교육용 수치 계산이다.</p></details><p class="lab-note">수식·입력·결과는 원리를 설명하기 위한 합성 예제이며 논문 성능이나 실제 장치의 동작을 재현하지 않는다.</p></section><script>(()=>{const r=document.getElementById('shelf-lab-range'),out=document.getElementById('shelf-lab-output'),vlabel=document.getElementById('shelf-lab-value'),f=x=>Number.isFinite(x)?Number(x.toFixed(3)).toString():String(x);function compute(v){let q=v,d=Math.sqrt(2),s=[q/d,1/d],m=Math.max(...s),a=s.map(x=>Math.exp(x-m)),z=a[0]+a[1],w=a.map(x=>x/z);return [['QKᵀ/√2',s.map(f).join(' , ')],['Softmax 가중치',w.map(f).join(' , ')],['출력 벡터','['+f(2*w[0])+', '+f(4*w[1])+']']]}function update(){const v=Number(r.value);vlabel.textContent=f(v);out.replaceChildren();for(const [name,val] of compute(v)){const box=document.createElement('div'),a=document.createElement('small'),b=document.createElement('b');a.textContent=name;b.textContent=val;box.append(a,b);out.append(box)}}r.addEventListener('input',update);update()})();</script><aside id="shelf-related-end" class="shelf-related" style="max-width:1000px;margin:24px auto"><strong>다음에 연결해서 읽을 자료</strong><a class="shelf-inline" href="KV-Cache.html">KV 캐시 특집 ↗</a><a class="shelf-inline" href="VLM-01.html">VLM 01 · 이미지에서 토큰으로 ↗</a><a class="shelf-inline" href="VLM-03.html">VLM 03 · 시각·언어 연결과 토큰 압축 ↗</a></aside><div class="shelf-copyright">공개 연구 기반 교육자료. 논문의 원문 도판(허가된 CC BY 4.0)은 본문에 출처·변경 사항을 표시했으며 <a href="https://creativecommons.org/licenses/by/4.0/">라이선스 원문</a>을 따른다. 원문과 자체 재구성 도식 및 가상 예제는 구별된다. 해당 자료는 실제 산업 프로젝트의 구현·실험 결과가 아니다.<br><a href="../index.html">연구 서재 홈</a></div><script id="shelf-reading-position">(()=>{const id="QKV";const save=()=>{try{localStorage.setItem("researchLast",JSON.stringify({id,hash:location.hash,at:Date.now()}))}catch(e){}}; save();window.addEventListener("hashchange",save);window.addEventListener("pagehide",()=>{let headings=[...document.querySelectorAll("section[id],article[id],h2[id]")].filter(el=>el.getBoundingClientRect().top<160);try{localStorage.setItem("researchLast",JSON.stringify({id,hash:headings.length?"#"+headings.at(-1).id:location.hash,at:Date.now()}))}catch(e){}})})();</script></body></html>
