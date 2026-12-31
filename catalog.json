@@ -14,6 +14,14 @@
     ],
     "headings": [
       {
+        "title": "원전과 전체 구조 · QKV 입문",
+        "anchor": "rl-overview"
+      },
+      {
+        "title": "기술 심화 · 토큰의 관계가 어디에서 새로운 벡터로 바뀌는가?",
+        "anchor": "rl-tech"
+      },
+      {
         "title": "“크다”만 보면 무엇이 큰지 모른다",
         "anchor": "need"
       },
@@ -114,6 +122,14 @@
       "GPTQ-Hessian"
     ],
     "headings": [
+      {
+        "title": "원전과 전체 구조 · KV 캐시 특집",
+        "anchor": "rl-overview"
+      },
+      {
+        "title": "기술 심화 · 새 토큰 하나를 생성할 때 무엇은 이미 계산되어 있고 무엇은 다시 계산해야 하는가?",
+        "anchor": "rl-tech"
+      },
       {
         "title": "1. LLM: 답을 저장하는 게 아니라, 읽어 둔 흔적을 저장한다",
         "anchor": "llm"
@@ -298,6 +314,14 @@
     ],
     "headings": [
       {
+        "title": "원전과 전체 구조 · GPTQ와 헤시안 행렬",
+        "anchor": "rl-overview"
+      },
+      {
+        "title": "기술 심화 · 한 가중치의 양자화 오차를 다른 가중치 조정으로 왜 보상할 수 있는가?",
+        "anchor": "rl-tech"
+      },
+      {
         "title": "가중치의 차이가 출력에 미치는 영향",
         "anchor": "objective"
       },
@@ -399,6 +423,14 @@
       "Placement"
     ],
     "headings": [
+      {
+        "title": "원전과 전체 구조 · 시각에서 행동까지 · 8시간 워크북",
+        "anchor": "rl-overview"
+      },
+      {
+        "title": "기술 심화 · 한 번 관측한 장면에서 여러 행동 후보와 여러 미래 예측을 어떻게 구별할까?",
+        "anchor": "rl-tech"
+      },
       {
         "title": "8교시 × 60분",
         "anchor": "guide"
@@ -769,6 +801,14 @@
     ],
     "headings": [
       {
+        "title": "원전과 전체 구조 · VLM 01 · 이미지에서 토큰으로",
+        "anchor": "rl-overview"
+      },
+      {
+        "title": "기술 심화 · 픽셀의 색 정보는 어떻게 언어 의미와 연결되는 벡터가 되는가?",
+        "anchor": "rl-tech"
+      },
+      {
         "title": "출발점: 언어와 이미지",
         "anchor": "basics"
       },
@@ -962,6 +1002,14 @@
     ],
     "headings": [
       {
+        "title": "원전과 전체 구조 · VLM 02 · 이미지 인코더와 공간 정보",
+        "anchor": "rl-overview"
+      },
+      {
+        "title": "기술 심화 · 이미지의 위치를 어떤 방식으로 토큰 표현에 남기며, 거리와 의미가 왜 다른가?",
+        "anchor": "rl-tech"
+      },
+      {
         "title": "관측 정보 손실",
         "anchor": "top"
       },
@@ -1059,6 +1107,14 @@
     ],
     "headings": [
       {
+        "title": "원전과 전체 구조 · VLM 03 · 시각·언어 연결과 토큰 압축",
+        "anchor": "rl-overview"
+      },
+      {
+        "title": "기술 심화 · 많은 visual token의 폭을 바꾸는 것과 수를 줄이는 것은 무엇이 다른가?",
+        "anchor": "rl-tech"
+      },
+      {
         "title": "01. 핵심 질문: 이미지 벡터가 LLM 안에서 어떻게 쓰이는가?",
         "anchor": "c1"
       },
@@ -1131,6 +1187,14 @@
       "MotionLM"
     ],
     "headings": [
+      {
+        "title": "원전과 전체 구조 · 점군에서 행동으로",
+        "anchor": "rl-overview"
+      },
+      {
+        "title": "기술 심화 · 점군 특징과 공간 관계를 행동 또는 미래 예측에 연결하려면 출력 텐서를 어떻게 설계할까?",
+        "anchor": "rl-tech"
+      },
       {
         "title": "점군 모델은 세 가지 역할로 나뉜다",
         "anchor": "pc-start"
@@ -1340,6 +1404,14 @@
     ],
     "headings": [
       {
+        "title": "원전과 전체 구조 · Agentic GS · 가우시안 스플래팅",
+        "anchor": "rl-overview"
+      },
+      {
+        "title": "기술 심화 · 3D 가우시안이 화면의 픽셀 기여도로 변환될 때 어떤 계산과 오차가 생기는가?",
+        "anchor": "rl-tech"
+      },
+      {
         "title": "사진에서 새 시점의 영상을 얻기까지",
         "anchor": "ch1"
       },
@@ -1400,6 +1472,14 @@
       "Weekly-02"
     ],
     "headings": [
+      {
+        "title": "원전과 전체 구조 · Jev 계열 선행연구",
+        "anchor": "rl-overview"
+      },
+      {
+        "title": "기술 심화 · 제한된 답의 확률을 한 번에 계산하는 모델에서 confidence와 calibration을 어떻게 구별할까?",
+        "anchor": "rl-tech"
+      },
       {
         "title": "세 이름을 구분하는 가장 빠른 방법",
         "anchor": "map"
@@ -1618,6 +1698,14 @@
     ],
     "headings": [
       {
+        "title": "원전과 전체 구조 · MotionLM · 다중 미래 궤적",
+        "anchor": "rl-overview"
+      },
+      {
+        "title": "기술 심화 · 미래 위치를 직접 예측하는 대신 왜 변위의 변화량을 토큰으로 생성하고, 다른 미래를 여러 번 샘플링할까?",
+        "anchor": "rl-tech"
+      },
+      {
         "title": "누가 먼저 교차로를 통과하는가?",
         "anchor": "ch1"
       },
@@ -1702,6 +1790,14 @@
       "MotionLM"
     ],
     "headings": [
+      {
+        "title": "원전과 전체 구조 · 안정적인 물체 배치 · 논문 10편",
+        "anchor": "rl-overview"
+      },
+      {
+        "title": "기술 심화 · 공간에 놓기 적합한 자세 후보와 실제 안정성·접촉·공간 간섭은 어떻게 구분할까?",
+        "anchor": "rl-tech"
+      },
       {
         "title": "00 · 왜 이 네 편인가?",
         "anchor": "opening"
@@ -2159,6 +2255,14 @@
     ],
     "headings": [
       {
+        "title": "원전과 전체 구조 · 월요 논문 세미나 01",
+        "anchor": "rl-overview"
+      },
+      {
+        "title": "기술 심화 · 상위 Planner가 하위 Actor에게 넘겨야 하는 정보의 표현은 무엇인가?",
+        "anchor": "rl-tech"
+      },
+      {
         "title": "한 편만 읽는다면: ① What Should a Planner Tell an Action Model?",
         "anchor": "lesson-content"
       },
@@ -2415,6 +2519,14 @@
       "MotionLM"
     ],
     "headings": [
+      {
+        "title": "원전과 전체 구조 · 월요 논문 세미나 02 · 스킬과 계층형 자율화",
+        "anchor": "rl-overview"
+      },
+      {
+        "title": "기술 심화 · 스킬 학습과 World Action Model의 미래 정보, 추론 지연은 어떤 관계로 연결되는가?",
+        "anchor": "rl-tech"
+      },
       {
         "title": "0. 한 장으로 연결하기",
         "anchor": "sec0"
