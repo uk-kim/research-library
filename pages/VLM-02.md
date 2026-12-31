@@ -1,6 +1,156 @@
 # VLM 02 · 이미지 인코더와 공간 정보
 
-2026-12-24 · 공개 연구 기반 교육자료 | [HTML 교재](VLM-02.html) · [서재 목록](../index.html)
+[HTML 교재](VLM-02.html) · [연구 서재](../index.html)
+
+<div id="rl-overview">
+
+<div class="rl-kicker">
+
+RESEARCH NOTES · 비전·언어 · ALPAMAYO-STYLE
+
+</div>
+
+# VLM 02 · 이미지 인코더와 공간 정보
+
+2026-12-24 · 그림 중심 읽기 / 수식과 의사코드 / 상세 모드
+
+<div class="rl-question">
+
+핵심 질문 · 이미지의 위치를 어떤 방식으로 토큰 표현에 남기며, 거리와 의미가 왜 다른가?
+
+</div>
+
+## 01 · 원전부터 확인하기
+
+<div class="rl-source-list">
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**ViT: An Image is Worth 16×16 Words**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2010.11929v2#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#s2)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card rl-hascover">
+
+<a href="https://proceedings.mlr.press/v139/radford21a/radford21a.pdf#page=1" class="rl-cover-link" target="_blank" rel="noopener"></a>
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**CLIP: Learning Transferable Visual Models From Natural Language Supervision**
+
+원문 PDF 첫 페이지 · CC BY 4.0 · 크기/압축 조정
+
+<a href="https://proceedings.mlr.press/v139/radford21a/radford21a.pdf#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">라이선스</a> · [본문 해설 ↓](#s4)
+
+</div>
+
+</div>
+
+</div>
+
+## 02 · 전체 구조와 입출력
+
+원문 그림은 위 원전 링크에서 확인. 아래 흐름은 설명용 자체 구성도이며 원문 도판의 복제가 아니다.
+
+<div class="rl-flow" aria-label="설명용 데이터 흐름">
+
+<div>
+
+**이미지**<span class="small">224×224×3</span>
+
+</div>
+
+<div>
+
+**패치**<span class="small">16×16 또는 14×14</span>
+
+</div>
+
+<div>
+
+**Linear projection**<span class="small">N×D</span>
+
+</div>
+
+<div>
+
+**위치·Attention**<span class="small">맥락화된 특징</span>
+
+</div>
+
+</div>
+
+설명용 구조도. 실제 논문 파라미터·입력 조건·학습 방법은 각 원문과 본문을 참고한다.
+
+## 03 · 기술 심화 \| 수식과 텐서 흐름
+
+<div class="rl-equation" role="math">
+
+x_i = flatten(P_i) W_e + e_i^pos; X∈ℝ^{(N+1)×D}
+
+</div>
+
+P_i  
+i번째 이미지 패치. RGB이고 P×P이면 P²×3 입력.
+
+W_e  
+패치 projection. \[P²·3,D\].
+
+e_i^pos  
+위치 임베딩. 격자 위 토큰의 위치 정보를 벡터에 더한다.
+
+N+1  
+CLS를 쓰는 ViT 예시. patch만 쓰는 downstream에서는 CLS 제외 가능.
+
+계산 예시 · 의사코드 자세히
+
+224×224 영상, P=16, RGB, D=768이면 196개 패치, 각각 768개의 입력값, projection \[768,768\]. CLS 포함 X는 \[197,768\]. 배치 차원 추가 시 \[B,197,768\]. 위치가 있다는 사실만으로 미터 단위 좌표가 얻어지지는 않는다.
+
+    patches = split_image(image, patch=16) # [196,16,16,3]
+    X = reshape(patches,[196,768]) @ W_e
+    X = concatenate([cls_token, X]) + pos_embed
+    Z = vision_transformer(X)  # [197, D]
+
+입출력 및 계산 흐름을 설명하기 위한 의사코드이며 모델 전체의 실제 구현 또는 검증 결과가 아니다.
+
+<div class="rl-caution">
+
+**헷갈리기 쉬운 핵심**  
+patch 위치와 토큰 간 의미 유사도는 metric geometry가 아니다. 실제 좌표는 카메라 기하, 깊이 관측과 검증 등 별도 정보가 필요하다.
+
+</div>
+
+관련 개념: [VLM 01 · 이미지에서 토큰으로](VLM-01.html) · [VLM 03 · 시각·언어 연결과 토큰 압축](VLM-03.html) · [점군에서 행동으로](PointCloud.html)
+
+[본문으로 이어서 읽기 ↓](#s2)
+
+</div>
+
+<div class="rl-reading-divider">
+
+DETAILED PAPER WALKTHROUGH · 원문 그림, 방법, 실험과 해석
+
+</div>
 
 <div class="shelf-bar">
 
@@ -11,12 +161,6 @@
 [기술 실습 ↓](#shelf-tech-lab) · [연관 교재 ↓](#shelf-related-end)
 
 </div>
-
-</div>
-
-<div class="topbar">
-
-<span class="brand">VLM 02</span>
 
 </div>
 
@@ -254,6 +398,13 @@ C · 대각 1px 이동
 
 ## ViT: 패치 벡터가 공간 표현이 되는 과정
 
+<div class="rl-source-mini">
+
+**원전 · ViT: An Image is Worth 16×16 Words**  
+<a href="https://arxiv.org/pdf/2010.11929v2#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
+
 Vision Transformer는 이미지를 한 번에 패치로 나눈 뒤, 각 패치의 특징을 주변과 통합한다.
 
 <div class="grid2">
@@ -415,6 +566,13 @@ ViT-B의 hidden width는 768, 12개 층과 12개 attention head. 이 예에서 �
 </div>
 
 ## CLIP: 의미를 맞추는 특징이 왜 강력한가
+
+<div class="rl-source-mini">
+
+**원전 · CLIP: Learning Transferable Visual Models From Natural Language Supervision**  
+<a href="https://proceedings.mlr.press/v139/radford21a/radford21a.pdf#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a> · 위 첫 페이지 캡처와 함께 읽기
+
+</div>
 
 **연결해서 읽기**<a href="VLM-03.html#c2" class="shelf-inline">VLM 03 · 시각·언어 연결과 토큰 압축 ↗</a>
 

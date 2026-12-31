@@ -1,6 +1,159 @@
 # MotionLM · 다중 미래 궤적
 
-2026-12-31 · 공개 연구 기반 교육자료 | [HTML 교재](MotionLM.html) · [서재 목록](../index.html)
+[HTML 교재](MotionLM.html) · [연구 서재](../index.html)
+
+<div id="rl-overview">
+
+<div class="rl-kicker">
+
+RESEARCH NOTES · 판단·행동·미래 예측 · ALPAMAYO-STYLE
+
+</div>
+
+# MotionLM · 다중 미래 궤적
+
+2026-12-31 · 그림 중심 읽기 / 수식과 의사코드 / 상세 모드
+
+<div class="rl-question">
+
+핵심 질문 · 미래 위치를 직접 예측하는 대신 왜 변위의 변화량을 토큰으로 생성하고, 다른 미래를 여러 번 샘플링할까?
+
+</div>
+
+## 01 · 원전부터 확인하기
+
+<div class="rl-source-list">
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**MotionLM: Multi-Agent Motion Forecasting as Language Modeling**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2309.16534#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#ch1)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+OFFICIAL SOURCE
+
+</div>
+
+**Waymo 공식 연구·실험 소개**
+
+공식 프로젝트 자료
+
+<a href="https://waymo.com/research/motionlm/" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#ch8)
+
+</div>
+
+</div>
+
+</div>
+
+## 02 · 전체 구조와 입출력
+
+원문 그림은 위 원전 링크에서 확인. 아래 흐름은 설명용 자체 구성도이며 원문 도판의 복제가 아니다.
+
+<div class="rl-flow" aria-label="설명용 데이터 흐름">
+
+<div>
+
+**Scene Encoder**<span class="small">도로·신호·과거</span>
+
+</div>
+
+<div>
+
+**Verlet token**<span class="small">양자화된 이동 변화</span>
+
+</div>
+
+<div>
+
+**AR decoder**<span class="small">시점별 \[agents, vocab\]</span>
+
+</div>
+
+<div>
+
+**rollouts**<span class="small">여러 공동 미래</span>
+
+</div>
+
+</div>
+
+설명용 구조도. 실제 논문 파라미터·입력 조건·학습 방법은 각 원문과 본문을 참고한다.
+
+## 03 · 기술 심화 \| 수식과 텐서 흐름
+
+<div class="rl-equation" role="math">
+
+d_t = p_t−p\_{t−1}; Δd_t = d_t−d\_{t−1}; p(a_t^n\|A\_{\<t},S)
+
+</div>
+
+p_t,d_t  
+시간 t의 2D 위치와 한 시간 간격 변위.
+
+Δd_t  
+변위 변화량. 논문 구현에서는 양자화된 변위 인덱스의 차를 쓰는 wrapper.
+
+a_t^n  
+n번째 agent·t번째 시점의 motion token.
+
+A\_{\<t},S  
+모든 이전 시점의 motion tokens와 장면 인코딩.
+
+N,T  
+샘플 개수 또는 agent 수와 시간 단계를 반드시 축으로 구별. 8초·2 Hz는 16 step.
+
+계산 예시 · 의사코드 자세히
+
+p₀=(0,0), p₁=(4,0), p₂=(8,0.2): d₁=(4,0), d₂=(4,0.2), residual=(0,0.2). 0 residual은 정지가 아니라 같은 변위 유지다. 13×13=169 token 후보는 두 축 잔차 조합.
+
+    scene = scene_encoder(obs)
+    for t in range(H):            # 실제 미래 시간 단계
+        logits = decoder(scene, all_agents_past_tokens)
+        token_t = sample(logits, top_p=0.95)
+        append_all_agents(token_t) # 같은 시점 병렬, 이후 시간 순차
+    paths = detokenize(all_agents_past_tokens)
+
+입출력 및 계산 흐름을 설명하기 위한 의사코드이며 모델 전체의 실제 구현 또는 검증 결과가 아니다.
+
+<div class="rl-caution">
+
+**헷갈리기 쉬운 핵심**  
+다중 future sample을 더 뽑는 것은 동일 분포의 다양한 가능성을 탐색하는 것. 특정 행동을 통제했을 때의 결과를 알려주는 action-conditioned planning 모델과 역할이 다르다.
+
+</div>
+
+관련 개념: [시각에서 행동까지 · 8시간 워크북](Vision-to-Action-8h.html) · [QKV 입문](QKV.html) · [KV 캐시 특집](KV-Cache.html)
+
+[본문으로 이어서 읽기 ↓](#ch4)
+
+</div>
+
+<div class="rl-reading-divider">
+
+DETAILED PAPER WALKTHROUGH · 원문 그림, 방법, 실험과 해석
+
+</div>
 
 <div class="shelf-bar">
 
@@ -49,6 +202,13 @@ Waymo의 MotionLM은 과거 궤적과 도로 구조에서 다음 0.5초의 움�
 <span class="small">**01** 배경　*4분*</span>
 
 ## 누가 먼저 교차로를 통과하는가?
+
+<div class="rl-source-mini">
+
+**원전 · MotionLM: Multi-Agent Motion Forecasting as Language Modeling**  
+<a href="https://arxiv.org/pdf/2309.16534#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 <div id="P20" class="section">
 
@@ -351,6 +511,13 @@ minADE는 후보 중 가장 낮은 평균 경로 오차, minFDE는 가장 낮은
 <span class="small">**08** 정리　*4분*</span>
 
 ## 다음 논문과 연결하기
+
+<div class="rl-source-mini">
+
+**원전 · Waymo 공식 연구·실험 소개**  
+<a href="https://waymo.com/research/motionlm/" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 <div id="ML5" class="section">
 

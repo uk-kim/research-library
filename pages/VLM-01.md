@@ -1,6 +1,199 @@
 # VLM 01 · 이미지에서 토큰으로
 
-2026-12-22 · 공개 연구 기반 교육자료 | [HTML 교재](VLM-01.html) · [서재 목록](../index.html)
+[HTML 교재](VLM-01.html) · [연구 서재](../index.html)
+
+<div id="rl-overview">
+
+<div class="rl-kicker">
+
+RESEARCH NOTES · 비전·언어 · ALPAMAYO-STYLE
+
+</div>
+
+# VLM 01 · 이미지에서 토큰으로
+
+2026-12-22 · 그림 중심 읽기 / 수식과 의사코드 / 상세 모드
+
+<div class="rl-question">
+
+핵심 질문 · 픽셀의 색 정보는 어떻게 언어 의미와 연결되는 벡터가 되는가?
+
+</div>
+
+## 01 · 원전부터 확인하기
+
+<div class="rl-source-list">
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**An Image is Worth 16×16 Words: Transformers for Image Recognition at Scale**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2010.11929v2#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a>
+
+</div>
+
+</div>
+
+<div class="rl-paper-card rl-hascover">
+
+<a href="https://proceedings.mlr.press/v139/radford21a/radford21a.pdf#page=1" class="rl-cover-link" target="_blank" rel="noopener"></a>
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Learning Transferable Visual Models From Natural Language Supervision**
+
+원문 PDF 첫 페이지 · CC BY 4.0 · 크기/압축 조정
+
+<a href="https://proceedings.mlr.press/v139/radford21a/radford21a.pdf#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">라이선스</a>
+
+</div>
+
+</div>
+
+<div class="rl-paper-card rl-hascover">
+
+<a href="https://arxiv.org/pdf/2304.08485v2#page=1" class="rl-cover-link" target="_blank" rel="noopener"></a>
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Visual Instruction Tuning**
+
+원문 PDF 첫 페이지 · CC BY 4.0 · 크기/압축 조정
+
+<a href="https://arxiv.org/pdf/2304.08485v2#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">라이선스</a>
+
+</div>
+
+</div>
+
+</div>
+
+## 02 · 전체 구조와 입출력
+
+<div id="rl-figure-preview" class="rl-original-preview" hidden="">
+
+<div class="rl-figure-target">
+
+</div>
+
+<div>
+
+<div class="rl-kicker">
+
+ORIGINAL FIGURE · 원문 도판 먼저 보기
+
+</div>
+
+Radford et al., ICML 2021, PMLR 139, 게재본 CC BY 4.0 · 도판 발췌/크기 조정 · 원문 보기 ↗ · CC BY 4.0
+
+원문과 비교하며 각 모듈의 연결 순서를 읽는다. 공식 그림·출처·실험의 상세 해설은 아래 본문을 참조.
+
+</div>
+
+</div>
+
+<div class="rl-flow" aria-label="설명용 데이터 흐름">
+
+<div>
+
+**이미지**<span class="small">H×W×3</span>
+
+</div>
+
+<div>
+
+**패치/ViT**<span class="small">N×D_v</span>
+
+</div>
+
+<div>
+
+**CLIP 정렬**<span class="small">정규화 특징</span>
+
+</div>
+
+<div>
+
+**Projector**<span class="small">LLM 폭 D_l</span>
+
+</div>
+
+</div>
+
+설명용 구조도. 실제 논문 파라미터·입력 조건·학습 방법은 각 원문과 본문을 참고한다.
+
+## 03 · 기술 심화 \| 수식과 텐서 흐름
+
+<div class="rl-equation" role="math">
+
+z_I = f_I(I)/‖f_I(I)‖, z_T = f_T(T)/‖f_T(T)‖; sim(I,T)=z_Iᵀz_T
+
+</div>
+
+I,T  
+이미지와 텍스트. CLIP은 대응하는 이미지-문장 쌍으로 비교 학습.
+
+f_I, f_T  
+서로 다른 이미지/텍스트 인코더. 출력 전역 특징을 같은 차원에서 비교.
+
+sim  
+정규화 후 cosine 유사도와 동일.
+
+τ  
+학습 때 logit scale/temperature를 이용해 일치 쌍의 점수를 상대적으로 높인다.
+
+계산 예시 · 의사코드 자세히
+
+간단한 두 벡터 z_I=\[1,0\], z_TA=\[0.8,0.6\], z_TB=\[0,1\]이면 유사도는 0.8, 0.0. CLIP 유사도와 LLM의 토큰 확률은 서로 다른 출력이다.
+
+    img_features = normalize(image_encoder(images))
+    text_features = normalize(text_encoder(captions))
+    logits = scale * img_features @ text_features.T  # [B,B]
+    loss = (cross_entropy(logits, paired_ids) +
+            cross_entropy(logits.T, paired_ids)) / 2
+
+입출력 및 계산 흐름을 설명하기 위한 의사코드이며 모델 전체의 실제 구현 또는 검증 결과가 아니다.
+
+<div class="rl-caution">
+
+**헷갈리기 쉬운 핵심**  
+CLIP의 전역 벡터와 LLaVA가 참조하는 ViT patch feature \[N,D\]는 다르다. LLM 입력은 이미지 ID가 아닌 연속 projector 출력이다.
+
+</div>
+
+관련 개념: [QKV 입문](QKV.html) · [VLM 02 · 이미지 인코더와 공간 정보](VLM-02.html) · [VLM 03 · 시각·언어 연결과 토큰 압축](VLM-03.html)
+
+[본문으로 이어서 읽기 ↓](#basics)
+
+</div>
+
+<div class="rl-reading-divider">
+
+DETAILED PAPER WALKTHROUGH · 원문 그림, 방법, 실험과 해석
+
+</div>
 
 <div class="shelf-bar">
 
@@ -11,20 +204,6 @@
 [기술 실습 ↓](#shelf-tech-lab) · [연관 교재 ↓](#shelf-related-end)
 
 </div>
-
-</div>
-
-<div class="topbar">
-
-<div class="brand">
-
-VLM 01
-
-</div>
-
-</div>
-
-<div id="progress" class="progress">
 
 </div>
 

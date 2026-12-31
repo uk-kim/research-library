@@ -1,6 +1,158 @@
 # QKV 입문
 
-2026-12-22 · 공개 연구 기반 교육자료 | [HTML 교재](QKV.html) · [서재 목록](../index.html)
+[HTML 교재](QKV.html) · [연구 서재](../index.html)
+
+<div id="rl-overview">
+
+<div class="rl-kicker">
+
+RESEARCH NOTES · 기초·모델 효율 · ALPAMAYO-STYLE
+
+</div>
+
+# QKV 입문
+
+2026-12-22 · 그림 중심 읽기 / 수식과 의사코드 / 상세 모드
+
+<div class="rl-question">
+
+핵심 질문 · 토큰의 관계가 어디에서 새로운 벡터로 바뀌는가?
+
+</div>
+
+## 01 · 원전부터 확인하기
+
+<div class="rl-source-list">
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Attention Is All You Need**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/1706.03762#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#three)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Qwen2-VL**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2409.12191#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#cache)
+
+</div>
+
+</div>
+
+</div>
+
+## 02 · 전체 구조와 입출력
+
+원문 그림은 위 원전 링크에서 확인. 아래 흐름은 설명용 자체 구성도이며 원문 도판의 복제가 아니다.
+
+<div class="rl-flow" aria-label="설명용 데이터 흐름">
+
+<div>
+
+**입력 X**<span class="small">N × d_model</span>
+
+</div>
+
+<div>
+
+**Q, K, V**<span class="small">N × d_k / d_v</span>
+
+</div>
+
+<div>
+
+**Attention**<span class="small">N × N 관계 행렬</span>
+
+</div>
+
+<div>
+
+**출력 Z**<span class="small">N × d_v</span>
+
+</div>
+
+</div>
+
+설명용 구조도. 실제 논문 파라미터·입력 조건·학습 방법은 각 원문과 본문을 참고한다.
+
+## 03 · 기술 심화 \| 수식과 텐서 흐름
+
+<div class="rl-equation" role="math">
+
+A = softmax(QKᵀ/√dₖ + M), Z = AV
+
+</div>
+
+X  
+토큰별 임베딩 행렬. N개 토큰, 폭 d_model.
+
+W_Q, W_K, W_V  
+학습되는 선형 투영 행렬. XW_Q, XW_K, XW_V로 Q·K·V를 만든다.
+
+dₖ  
+키/질의의 헤드 폭. √dₖ로 내적의 규모를 조정.
+
+M  
+마스크. causal 모델에서는 미래 위치에 −∞를 더한다.
+
+Aᵢⱼ  
+i번째 Q가 j번째 V를 읽는 정규화된 가중치. 인과적 영향량 그 자체는 아니다.
+
+계산 예시 · 의사코드 자세히
+
+N=3, dₖ=dᵥ=2라면 Q,K,V는 각각 3×2, QKᵀ는 3×3. 마지막 행의 가중치가 \[0.2,0.5,0.3\]이고 V 행이 \[1,0\],\[0,2\],\[2,1\]이면 출력은 \[0.8,1.3\]. 이 출력이 다음 블록의 입력으로 변환된다.
+
+    Q, K, V = X @ Wq, X @ Wk, X @ Wv  # [N, d_k] / [N, d_v]
+    scores = Q @ K.T / sqrt(d_k)          # [N, N]
+    A = softmax(scores + causal_mask, axis=-1)
+    Z = A @ V                            # [N, d_v]
+    Y = transformer_block_output(X, Z)   # residual/MLP 등 실제 구성에 따름
+
+입출력 및 계산 흐름을 설명하기 위한 의사코드이며 모델 전체의 실제 구현 또는 검증 결과가 아니다.
+
+<div class="rl-caution">
+
+**헷갈리기 쉬운 핵심**  
+Q·K·V는 토큰별로 생성되며 전체 시퀀스의 상호 참조를 연산한다. 각 헤드는 개별 가중치를 학습한다. QKV와 LM head의 역할을 혼동하지 말자.
+
+</div>
+
+관련 개념: [KV 캐시 특집](KV-Cache.html) · [VLM 01 · 이미지에서 토큰으로](VLM-01.html) · [VLM 03 · 시각·언어 연결과 토큰 압축](VLM-03.html)
+
+[본문으로 이어서 읽기 ↓](#calculate)
+
+</div>
+
+<div class="rl-reading-divider">
+
+DETAILED PAPER WALKTHROUGH · 원문 그림, 방법, 실험과 해석
+
+</div>
 
 <div class="shelf-bar">
 
@@ -11,16 +163,6 @@
 [기술 실습 ↓](#shelf-tech-lab) · [연관 교재 ↓](#shelf-related-end)
 
 </div>
-
-</div>
-
-<div id="lesson-topbar">
-
-<a href="#top" class="lesson-brand">Q·K·V 입문</a>
-
-</div>
-
-<div id="lesson-progress" aria-hidden="true">
 
 </div>
 
@@ -156,6 +298,13 @@
 <span class="tag">03 · 숫자를 세 번 다르게 읽기</span>
 
 ## 입력 벡터 하나에서 Q·K·V 세 개가 나온다
+
+<div class="rl-source-mini">
+
+**원전 · Attention Is All You Need**  
+<a href="https://arxiv.org/pdf/1706.03762#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 <div class="q-core">
 
@@ -751,6 +900,13 @@ VLM의 시각 인코더에도 반드시 동일한 인과 마스크가 적용되�
 <span class="tag">06 · 기존 캐시 자료로 돌아가기 전</span>
 
 ## 왜 Q는 쌓아두지 않고 K와 V를 쌓을까?
+
+<div class="rl-source-mini">
+
+**원전 · Qwen2-VL**  
+<a href="https://arxiv.org/pdf/2409.12191#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 <figure class="vb-wrap">
 <div class="vb-label">

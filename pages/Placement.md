@@ -1,6 +1,249 @@
 # 안정적인 물체 배치 · 논문 10편
 
-2026-12-23 · 공개 연구 기반 교육자료 | [HTML 교재](Placement.html) · [서재 목록](../index.html)
+[HTML 교재](Placement.html) · [연구 서재](../index.html)
+
+<div id="rl-overview">
+
+<div class="rl-kicker">
+
+RESEARCH NOTES · 판단·행동·미래 예측 · ALPAMAYO-STYLE
+
+</div>
+
+# 안정적인 물체 배치 · 논문 10편
+
+2026-12-23 · 그림 중심 읽기 / 수식과 의사코드 / 상세 모드
+
+<div class="rl-question">
+
+핵심 질문 · 공간에 놓기 적합한 자세 후보와 실제 안정성·접촉·공간 간섭은 어떻게 구분할까?
+
+</div>
+
+## 01 · 원전부터 확인하기
+
+<div class="rl-source-list">
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Visual Stability Prediction and Its Application to Manipulation**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/1609.04861#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#p1)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card rl-hascover">
+
+<a href="https://proceedings.mlr.press/v164/cheng22a.html" class="rl-cover-link" target="_blank" rel="noopener"></a>
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Learning to Regrasp by Learning to Place**
+
+원문 PDF 첫 페이지 · CC BY 4.0 · 크기/압축 조정
+
+<a href="https://proceedings.mlr.press/v164/cheng22a.html" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">라이선스</a> · [본문 해설 ↓](#p2)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Stable Object Placement Planning from Contact Point Robustness**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2410.12483#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#p3)
+
+</div>
+
+</div>
+
+</div>
+
+나머지 원전 2편 보기
+
+<div class="rl-source-list">
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**AnyPlace**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2502.04531#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#p4)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card rl-hascover">
+
+<a href="https://arxiv.org/pdf/2303.12700v2#page=1" class="rl-cover-link" target="_blank" rel="noopener"></a>
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**ReorientDiff**
+
+원문 PDF 첫 페이지 · CC BY 4.0 · 크기/압축 조정
+
+<a href="https://arxiv.org/pdf/2303.12700v2#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">라이선스</a> · [본문 해설 ↓](#follow-reorient)
+
+</div>
+
+</div>
+
+</div>
+
+## 02 · 전체 구조와 입출력
+
+<div id="rl-figure-preview" class="rl-original-preview" hidden="">
+
+<div class="rl-figure-target">
+
+</div>
+
+<div>
+
+<div class="rl-kicker">
+
+ORIGINAL FIGURE · 원문 도판 먼저 보기
+
+</div>
+
+Cheng, Mo & Shao (CoRL 2021; PMLR 2022) · 원문 · 학회 게재본 · CC BY 4.0 · 크기 조정
+
+원문과 비교하며 각 모듈의 연결 순서를 읽는다. 공식 그림·출처·실험의 상세 해설은 아래 본문을 참조.
+
+</div>
+
+</div>
+
+<div class="rl-flow" aria-label="설명용 데이터 흐름">
+
+<div>
+
+**Scene + Object**<span class="small">점군/메시</span>
+
+</div>
+
+<div>
+
+**Pose T∈SE(3)**<span class="small">위치+회전 후보</span>
+
+</div>
+
+<div>
+
+**Geometry / score**<span class="small">거리·접촉·안정</span>
+
+</div>
+
+<div>
+
+**독립 평가**<span class="small">실행 여부 확인</span>
+
+</div>
+
+</div>
+
+설명용 구조도. 실제 논문 파라미터·입력 조건·학습 방법은 각 원문과 본문을 참고한다.
+
+## 03 · 기술 심화 \| 수식과 텐서 흐름
+
+<div class="rl-equation" role="math">
+
+x_i=R p_i+t, d(x_i)=SDF_env(x_i), T=(R,t)∈SE(3)
+
+</div>
+
+p_i  
+물체 좌표계의 표면점.
+
+R∈SO(3)  
+회전 행렬; RᵀR=I, det(R)=1.
+
+t  
+세계좌표계 이동 벡터(3×1).
+
+d  
+환경 표면까지의 signed distance. 부호 관례를 명시한다.
+
+score  
+논문마다 출력 의미가 다름. Learning to Regrasp의 Stable/In Contact/Contact Points는 역할과 학습 목적 구분.
+
+계산 예시 · 의사코드 자세히
+
+p=\[1,0,0\] m, z축 90° 회전 R, t=\[0,2,0\] m이면 x=\[0,3,0\] m. 기하 거리값이 양수인 후보라고 해서 낙하·전도·접촉력 조건까지 해결된 것은 아니다.
+
+    for pose in proposed_poses:
+        points = transform(object_points, pose.R, pose.t)
+        signed_distances = environment_sdf(points)
+        geometry_ok = evaluate_visibility_and_clearance(signed_distances)
+        stability_score = learned_score(scene, pose)  # if applicable
+        report_separately(geometry_ok, stability_score)
+
+입출력 및 계산 흐름을 설명하기 위한 의사코드이며 모델 전체의 실제 구현 또는 검증 결과가 아니다.
+
+<div class="rl-caution">
+
+**헷갈리기 쉬운 핵심**  
+정적 거리는 접촉이나 침투를 판단하는 단서다. 안정성, 접근 경로, 물리적 정착을 독립적으로 평가해야 하며 논문마다 실험 가정이 다르다. 연구 고유 미발표 설계는 공개하지 않는다.
+
+</div>
+
+관련 개념: [점군에서 행동으로](PointCloud.html) · [VLM 03 · 시각·언어 연결과 토큰 압축](VLM-03.html) · [시각에서 행동까지 · 8시간 워크북](Vision-to-Action-8h.html)
+
+[본문으로 이어서 읽기 ↓](#concepts)
+
+</div>
+
+<div class="rl-reading-divider">
+
+DETAILED PAPER WALKTHROUGH · 원문 그림, 방법, 실험과 해석
+
+</div>
 
 <div class="shelf-bar">
 
@@ -9,17 +252,6 @@
 <div>
 
 [기술 실습 ↓](#shelf-tech-lab) · [연관 교재 ↓](#shelf-related-end)
-
-</div>
-
-</div>
-
-<div class="top">
-
-<div class="brand">
-
-PLACEMENT  
-SEMINAR
 
 </div>
 
@@ -140,6 +372,13 @@ B가 합격한 것은 **기하 조건의 일부**뿐이다. 바닥이 받쳐 주
 <div id="sec-p1" class="section">
 
 ## 02 · Visual Stability Prediction: 놓기 전 모습으로 미래를 판단
+
+<div class="rl-source-mini">
+
+**원전 · Visual Stability Prediction and Its Application to Manipulation**  
+<a href="https://arxiv.org/pdf/1609.04861#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 **Wenbin Li, Aleš Leonardis, Mario Fritz · arXiv v2 2016 · AAAI 2017 Spring Symposium.** [원문 PDF (Fig. 2, 4, 6, Table II, VI)](https://arxiv.org/pdf/1609.04861) · [저자 연구소 출판 목록](https://www.mpi-inf.mpg.de/departments/computer-vision-and-machine-learning/people/alumni-and-former-members/wenbin-li)
 
@@ -329,6 +568,13 @@ LeNet/AlexNet/VGG 비교 후 ImageNet 사전학습 VGG를 미세조정했고, �
 
 ## 03 · Learning to Regrasp by Learning to Place: 점군으로 가능한 자세를 생성
 
+<div class="rl-source-mini">
+
+**원전 · Learning to Regrasp by Learning to Place**  
+<a href="https://proceedings.mlr.press/v164/cheng22a.html" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a> · 위 첫 페이지 캡처와 함께 읽기
+
+</div>
+
 **Cheng, Mo, Shao · CoRL 2021 / PMLR 2022.** [논문 §4.2, §5.1, Fig. 3, Table 1–2](https://arxiv.org/html/2109.08817) · [학회](https://proceedings.mlr.press/v164/cheng22a.html) · [저자 코드](https://github.com/touristCheng/Learning2Regrasp)
 
 ### 핵심 질문: 점군 두 개만 보고 물체가 안정하게 맞물릴 자세를 여러 개 찾을 수 있을까?
@@ -507,6 +753,13 @@ LeNet/AlexNet/VGG 비교 후 ImageNet 사전학습 VGG를 미세조정했고, �
 <div id="sec-p3" class="section">
 
 ## 04 · Contact Point Robustness: 안정성은 공간뿐 아니라 힘의 문제
+
+<div class="rl-source-mini">
+
+**원전 · Stable Object Placement Planning from Contact Point Robustness**  
+<a href="https://arxiv.org/pdf/2410.12483#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 **Philippe Nadeau, Jonathan Kelly · IEEE Transactions on Robotics 2025.** [논문 §IV–VII, Alg. 1, Table II](https://arxiv.org/html/2410.12483) · [저자 연구실](https://papers.starslab.ca/stable-placement-planning/)
 
@@ -722,6 +975,13 @@ LeNet/AlexNet/VGG 비교 후 ImageNet 사전학습 VGG를 미세조정했고, �
 <div id="sec-p4" class="section">
 
 ## 05 · AnyPlace: VLM으로 어디에, 점군으로 정확히 어떻게
+
+<div class="rl-source-mini">
+
+**원전 · AnyPlace**  
+<a href="https://arxiv.org/pdf/2502.04531#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 **연결해서 읽기**<a href="VLM-03.html#c3" class="shelf-inline">VLM 03 · 시각·언어 연결과 토큰 압축 ↗</a>
 
@@ -1285,6 +1545,13 @@ Yaskawa GP4 6-DOF 로봇에 손목·측면 카메라, NIST Assembly Task Board 1
 <div id="followup-reorientdiff" class="paper-gallery">
 
 ### ReorientDiff (ICRA 2024) · Diffusion의 각 단계에서 평가 모델 gradient로 자세를 개선한다
+
+<div class="rl-source-mini">
+
+**원전 · ReorientDiff**  
+<a href="https://arxiv.org/pdf/2303.12700v2#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a> · 위 첫 페이지 캡처와 함께 읽기
+
+</div>
 
 토론과의 직접 연결 · 미래 실행 가능성 + 미분 가능한 스코어링 + 역확산 정밀화
 

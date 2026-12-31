@@ -1,16 +1,203 @@
 # VLM 03 · 시각·언어 연결과 토큰 압축
 
-2026-12-31 · 공개 연구 기반 교육자료 | [HTML 교재](VLM-03.html) · [서재 목록](../index.html)
+[HTML 교재](VLM-03.html) · [연구 서재](../index.html)
+
+<div id="rl-overview">
+
+<div class="rl-kicker">
+
+RESEARCH NOTES · 비전·언어 · ALPAMAYO-STYLE
+
+</div>
+
+# VLM 03 · 시각·언어 연결과 토큰 압축
+
+2026-12-31 · 그림 중심 읽기 / 수식과 의사코드 / 상세 모드
+
+<div class="rl-question">
+
+핵심 질문 · 많은 visual token의 폭을 바꾸는 것과 수를 줄이는 것은 무엇이 다른가?
+
+</div>
+
+## 01 · 원전부터 확인하기
+
+<div class="rl-source-list">
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Improved Baselines with Visual Instruction Tuning (LLaVA-1.5)**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2310.03744v2#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#c3)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card rl-hascover">
+
+<a href="https://proceedings.mlr.press/v202/li23q/li23q.pdf#page=1" class="rl-cover-link" target="_blank" rel="noopener"></a>
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models**
+
+원문 PDF 첫 페이지 · CC BY 4.0 · 크기/압축 조정
+
+<a href="https://proceedings.mlr.press/v202/li23q/li23q.pdf#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">라이선스</a> · [본문 해설 ↓](#c4)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Qwen2-VL**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2409.12191v2#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#c5)
+
+</div>
+
+</div>
+
+</div>
+
+## 02 · 전체 구조와 입출력
+
+<div id="rl-figure-preview" class="rl-original-preview" hidden="">
+
+<div class="rl-figure-target">
+
+</div>
+
+<div>
+
+<div class="rl-kicker">
+
+ORIGINAL FIGURE · 원문 도판 먼저 보기
+
+</div>
+
+원문 Figure · Liu et al. Fig. 1 오른쪽 구조 패널 — 아래의 사진은 ViT→MLP로 전달되고, 오른쪽 질문은 tokenizer와 embedding을 거친다. 두 토큰 열(주황·노랑)이 위의 Vicuna-13B로 합류한다. 이 그림은 13B 모델이며 아래 계산은 7B 설정이다. 원문에서 확대. CC BY 4.0, 크기 조정.
+
+원문과 비교하며 각 모듈의 연결 순서를 읽는다. 공식 그림·출처·실험의 상세 해설은 아래 본문을 참조.
+
+</div>
+
+</div>
+
+<div class="rl-flow" aria-label="설명용 데이터 흐름">
+
+<div>
+
+**Vision tokens**<span class="small">N_v×D_v</span>
+
+</div>
+
+<div>
+
+**Projector/Query**<span class="small">차원 변환·요약</span>
+
+</div>
+
+<div>
+
+**Visual prefix**<span class="small">N_l×D_l</span>
+
+</div>
+
+<div>
+
+**LLM**<span class="small">언어/행동 출력</span>
+
+</div>
+
+</div>
+
+설명용 구조도. 실제 논문 파라미터·입력 조건·학습 방법은 각 원문과 본문을 참고한다.
+
+## 03 · 기술 심화 \| 수식과 텐서 흐름
+
+<div class="rl-equation" role="math">
+
+Z = Attn(Q_learn,K_v,V_v) ∈ ℝ^{N_q×D_q}; Y=Z W_p∈ℝ^{N_q×D_l}
+
+</div>
+
+N_v,D_v  
+비전 토큰 수와 특징 폭.
+
+Q_learn  
+Q-Former의 학습 가능한 N_q개 query. 사용자 질문과 별개.
+
+K_v,V_v  
+이미지 표현을 key/value 공간으로 투영한 결과.
+
+W_p  
+LLM 입력 폭으로 맞추는 projection. 차원 정렬과 토큰 압축은 서로 독립.
+
+계산 예시 · 의사코드 자세히
+
+LLaVA-1.5는 336/14=24, 576 patch tokens를 MLP로 \[576,4096\]에 대응시키는 7B 예시. BLIP-2는 학습 query 32개로 요약한 뒤 projection. Qwen2-VL 2×2 merge는 576→144 positions. 동일 decoder 가정에서 token 수는 KV 저장 비용과 연결되지만 실제 모델 성능·지연은 별도.
+
+    V = vision_encoder(image)            # [N_v,D_v]
+    # A: token마다 차원만 투영
+    Y_full = MLP(V)                       # [N_v,D_l]
+    # B: 학습 query로 읽기
+    Z = q_former(learned_queries, V)      # [N_q,D_q]
+    Y_query = project(Z)                  # [N_q,D_l]
+    output = llm(concat(Y_query,text_tokens))
+
+입출력 및 계산 흐름을 설명하기 위한 의사코드이며 모델 전체의 실제 구현 또는 검증 결과가 아니다.
+
+<div class="rl-caution">
+
+**헷갈리기 쉬운 핵심**  
+세 모델은 서로 다른 학습과 architecture를 사용한다. 한 모델의 query 수를 다른 모델에 그대로 대입하거나 공간 정확도를 보장한다고 해석하지 않는다.
+
+</div>
+
+관련 개념: [VLM 02 · 이미지 인코더와 공간 정보](VLM-02.html) · [QKV 입문](QKV.html) · [KV 캐시 특집](KV-Cache.html)
+
+[본문으로 이어서 읽기 ↓](#c4)
+
+</div>
+
+<div class="rl-reading-divider">
+
+DETAILED PAPER WALKTHROUGH · 원문 그림, 방법, 실험과 해석
+
+</div>
 
 <div class="shelf-bar">
 
 [← 연구 서재](../index.html)비전·언어 · 2026-12-31[연관 교재 ↓](#shelf-related-end)
-
-</div>
-
-<div class="topbar">
-
-<span class="brand">VLM 003</span>
 
 </div>
 
@@ -143,6 +330,13 @@ LESSON 003 · CHAPTER 03
 
 ## 03. LLaVA-1.5: 패치를 유지하며 의미 공간을 연결
 
+<div class="rl-source-mini">
+
+**원전 · Improved Baselines with Visual Instruction Tuning (LLaVA-1.5)**  
+<a href="https://arxiv.org/pdf/2310.03744v2#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
+
 **논문 1.** Liu et al., *Improved Baselines with Visual Instruction Tuning*, CVPR 2024, arXiv:2310.03744v2 (2024-05-15). [원문](https://arxiv.org/html/2310.03744v2) · [CVPR](https://openaccess.thecvf.com/content/CVPR2024/html/Liu_Improved_Baselines_with_Visual_Instruction_Tuning_CVPR_2024_paper.html) · [코드](https://github.com/haotian-liu/LLaVA)
 
 핵심은 연결 모듈을 굳이 복잡하게 만들지 않아도 충분히 강한 VLM을 학습할 수 있다는 것이다. 기존 LLaVA의 linear connector를 두 층 MLP로 바꾸고, 학습 데이터에 VQA와 응답 형식 등을 더했다.
@@ -219,6 +413,13 @@ LESSON 003 · CHAPTER 04
 </div>
 
 ## 04. BLIP-2: 입력 이미지에서 학습된 Query로 추출
+
+<div class="rl-source-mini">
+
+**원전 · BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models**  
+<a href="https://proceedings.mlr.press/v202/li23q/li23q.pdf#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a> · 위 첫 페이지 캡처와 함께 읽기
+
+</div>
 
 **연결해서 읽기**<a href="QKV.html" class="shelf-inline">QKV 입문 ↗</a>
 
@@ -313,6 +514,13 @@ LESSON 003 · CHAPTER 05
 </div>
 
 ## 05. Qwen2-VL: 공간 위치를 유지하며 토큰 수 조절
+
+<div class="rl-source-mini">
+
+**원전 · Qwen2-VL**  
+<a href="https://arxiv.org/pdf/2409.12191v2#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 **연결해서 읽기**<a href="KV-Cache.html#qwen" class="shelf-inline">KV 캐시 특집 ↗</a>
 

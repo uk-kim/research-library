@@ -1,6 +1,196 @@
 # KV 캐시 특집
 
-2026-12-22 · 공개 연구 기반 교육자료 | [HTML 교재](KV-Cache.html) · [서재 목록](../index.html)
+[HTML 교재](KV-Cache.html) · [연구 서재](../index.html)
+
+<div id="rl-overview">
+
+<div class="rl-kicker">
+
+RESEARCH NOTES · 기초·모델 효율 · ALPAMAYO-STYLE
+
+</div>
+
+# KV 캐시 특집
+
+2026-12-22 · 그림 중심 읽기 / 수식과 의사코드 / 상세 모드
+
+<div class="rl-question">
+
+핵심 질문 · 새 토큰 하나를 생성할 때 무엇은 이미 계산되어 있고 무엇은 다시 계산해야 하는가?
+
+</div>
+
+## 01 · 원전부터 확인하기
+
+<div class="rl-source-list">
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Efficient Memory Management for Large Language Model Serving with PagedAttention**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2309.06180#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#paged)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Qwen2-VL**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2409.12191#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#qwen)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2405.16444v3#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#blend)
+
+</div>
+
+</div>
+
+</div>
+
+## 02 · 전체 구조와 입출력
+
+<div id="rl-figure-preview" class="rl-original-preview" hidden="">
+
+<div class="rl-figure-target">
+
+</div>
+
+<div>
+
+<div class="rl-kicker">
+
+ORIGINAL FIGURE · 원문 도판 먼저 보기
+
+</div>
+
+Kwon et al. (SOSP 2023), Efficient Memory Management for Large Language Model Serving with PagedAttention · 원문 번호 및 그림 · CC BY 4.0 · 크기·포맷 조정
+
+원문과 비교하며 각 모듈의 연결 순서를 읽는다. 공식 그림·출처·실험의 상세 해설은 아래 본문을 참조.
+
+</div>
+
+</div>
+
+<div class="rl-flow" aria-label="설명용 데이터 흐름">
+
+<div>
+
+**Prefill**<span class="small">N개 토큰 병렬</span>
+
+</div>
+
+<div>
+
+**레이어별 저장**<span class="small">K_l,V_l</span>
+
+</div>
+
+<div>
+
+**Decode**<span class="small">새 토큰 1개</span>
+
+</div>
+
+<div>
+
+**LM head**<span class="small">다음 토큰 분포</span>
+
+</div>
+
+</div>
+
+설명용 구조도. 실제 논문 파라미터·입력 조건·학습 방법은 각 원문과 본문을 참고한다.
+
+## 03 · 기술 심화 \| 수식과 텐서 흐름
+
+<div class="rl-equation" role="math">
+
+K_l←concat(K_l,k_new), V_l←concat(V_l,v_new); o_new = softmax(q_new K_lᵀ/√dₕ)V_l
+
+</div>
+
+l  
+Transformer 레이어 index. 서로 다른 레이어는 같은 캐시를 공유하지 않는다.
+
+K_l,V_l  
+해당 레이어의 과거 토큰 키와 값. 예: \[B,H_kv,N,d_h\].
+
+q_new  
+이번 decode 단계의 새 토큰 질의. Q head 수는 KV head 수와 다를 수 있다(GQA).
+
+N  
+이미 저장한 토큰의 길이. new token은 모든 레이어를 차례로 거친다.
+
+계산 예시 · 의사코드 자세히
+
+32층·8 KV heads·128 width·BF16·batch=1이면 한 토큰당 32×2×8×128×2=131,072 B=128 KiB. 576개 시각 위치는 72 MiB, 144개 위치는 18 MiB. 원시 KV 크기 비교이지 모델 전체 VRAM이나 4배 지연 감소를 뜻하지 않는다.
+
+    for layer in layers:
+        q, k, v = project(h_new)
+        cache[layer].K = concat_time(cache[layer].K, k)
+        cache[layer].V = concat_time(cache[layer].V, v)
+        h_new = layer.new_position(h_new, q, cache[layer])
+    logits = lm_head(h_new)
+
+입출력 및 계산 흐름을 설명하기 위한 의사코드이며 모델 전체의 실제 구현 또는 검증 결과가 아니다.
+
+<div class="rl-caution">
+
+**헷갈리기 쉬운 핵심**  
+캐시가 정확히 재사용되려면 같은 접두부와 위치·모델 조건이 필요하다. 기존 이미지가 달라졌다면 동일 토큰 수·placeholder만으로 캐시 일치를 보장할 수 없다.
+
+</div>
+
+관련 개념: [QKV 입문](QKV.html) · [VLM 03 · 시각·언어 연결과 토큰 압축](VLM-03.html) · [시각에서 행동까지 · 8시간 워크북](Vision-to-Action-8h.html)
+
+[본문으로 이어서 읽기 ↓](#token-trace)
+
+</div>
+
+<div class="rl-reading-divider">
+
+DETAILED PAPER WALKTHROUGH · 원문 그림, 방법, 실험과 해석
+
+</div>
 
 <div class="shelf-bar">
 
@@ -11,16 +201,6 @@
 [기술 실습 ↓](#shelf-tech-lab) · [연관 교재 ↓](#shelf-related-end)
 
 </div>
-
-</div>
-
-<div id="lesson-topbar">
-
-<a href="#top" class="lesson-brand">KV 캐시 특집</a>
-
-</div>
-
-<div id="lesson-progress" aria-hidden="true">
 
 </div>
 
@@ -563,6 +743,13 @@ KV를 어디에, 어떻게 배치할지.
 
 ## PagedAttention: 길이가 미정인 메모를 보관하는 법
 
+<div class="rl-source-mini">
+
+**원전 · Efficient Memory Management for Large Language Model Serving with PagedAttention**  
+<a href="https://arxiv.org/pdf/2309.06180#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
+
 <figure class="vb-wrap">
 <div class="vb-label">
 원문 Figure · 그림으로 읽기
@@ -785,6 +972,13 @@ Google Cloud A100에서 OPT 및 LLaMA 계열의 텍스트 서빙을 돌렸다. S
 </div>
 
 ## Qwen2-VL: 카메라 화면이 LLM 입력이 되는 과정
+
+<div class="rl-source-mini">
+
+**원전 · Qwen2-VL**  
+<a href="https://arxiv.org/pdf/2409.12191#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 <figure class="vb-wrap">
 <div class="vb-label">
@@ -1037,6 +1231,13 @@ InfoVQA 검증 75.89 · OCRBench 866
 </div>
 
 ## CacheBlend: 매뉴얼 조각을 다시 쓰되, 앞뒤 맥락은 맞춘다
+
+<div class="rl-source-mini">
+
+**원전 · CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion**  
+<a href="https://arxiv.org/pdf/2405.16444v3#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 <figure class="vb-wrap">
 <div class="vb-label">

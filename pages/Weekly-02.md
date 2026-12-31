@@ -1,6 +1,282 @@
 # 월요 논문 세미나 02 · 스킬과 계층형 자율화
 
-2026-12-28 · 공개 연구 기반 교육자료 | [HTML 교재](Weekly-02.html) · [서재 목록](../index.html)
+[HTML 교재](Weekly-02.html) · [연구 서재](../index.html)
+
+<div id="rl-overview">
+
+<div class="rl-kicker">
+
+RESEARCH NOTES · 주간 논문 · ALPAMAYO-STYLE
+
+</div>
+
+# 월요 논문 세미나 02 · 스킬과 계층형 자율화
+
+2026-12-28 · 그림 중심 읽기 / 수식과 의사코드 / 상세 모드
+
+<div class="rl-question">
+
+핵심 질문 · 스킬 학습과 World Action Model의 미래 정보, 추론 지연은 어떤 관계로 연결되는가?
+
+</div>
+
+## 01 · 원전부터 확인하기
+
+<div class="rl-source-list">
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**MimicNow**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2612.39768v1#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#sec1)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**WAM Beats VLA**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2612.41454#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#sec2)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**HomeBody**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2612.36163v1#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#sec3)
+
+</div>
+
+</div>
+
+</div>
+
+나머지 원전 4편 보기
+
+<div class="rl-source-list">
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**YanLing**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2612.41243v1#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#sec4)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**JevBot**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2612.38446#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#sec5)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**SwiftWAM**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2612.29342#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#sec6)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Hidden Positives**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2612.33656#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#sec7)
+
+</div>
+
+</div>
+
+</div>
+
+## 02 · 전체 구조와 입출력
+
+<div id="rl-figure-preview" class="rl-original-preview" hidden="">
+
+<div class="rl-figure-target">
+
+</div>
+
+<div>
+
+<div class="rl-kicker">
+
+ORIGINAL FIGURE · 원문 도판 먼저 보기
+
+</div>
+
+Fig. 2. 전체 학습 구조. 가운데 learned world model이 빠른 실패 검색과 짧은 가상 rollout에 사용되고 실제 물리 simulator가 교사 역할을 한다.원문 그림 열기 · CC BY 4.0 · 출처: arXiv:2612.39768 (크기 및 압축 조정)
+
+원문과 비교하며 각 모듈의 연결 순서를 읽는다. 공식 그림·출처·실험의 상세 해설은 아래 본문을 참조.
+
+</div>
+
+</div>
+
+<div class="rl-flow" aria-label="설명용 데이터 흐름">
+
+<div>
+
+**관측 o_t**<span class="small">시각·상태</span>
+
+</div>
+
+<div>
+
+**표현 z_t**<span class="small">시각 또는 미래 감독 학습</span>
+
+</div>
+
+<div>
+
+**Action expert**<span class="small">행동 후보</span>
+
+</div>
+
+<div>
+
+**독립 검증**<span class="small">동작·시간·관측 갱신</span>
+
+</div>
+
+</div>
+
+설명용 구조도. 실제 논문 파라미터·입력 조건·학습 방법은 각 원문과 본문을 참고한다.
+
+## 03 · 기술 심화 \| 수식과 텐서 흐름
+
+<div class="rl-equation" role="math">
+
+L_train = L_action + λ L_future (일반적 예시); t_age = t_use−t_capture
+
+</div>
+
+L_action  
+예시 행동 감독 손실. 모델별 학습 목적과 정확한 정의는 원문 비교.
+
+L_future  
+미래 상태 또는 영상 등 보조 감독 손실의 예시. 모든 WAM이 추론에서 영상 생성하는 것은 아니다.
+
+λ  
+보조 학습 항의 가중치(일반 예제).
+
+t_age  
+관측이 실제 사용될 때의 나이; 추론 연산 시간과 다른 값.
+
+계산 예시 · 의사코드 자세히
+
+센서 프레임 t=1000 ms를 t=1140 ms에 사용하면 관측 나이는 140 ms. 모델 실행 15 ms만 보고 실제 정보가 항상 최신이라고 결론낼 수 없다. WAM/VLA 비교에서도 동일한 action expert와 데이터 조건을 분리해서 본다.
+
+    obs = read_observation_with_timestamp()
+    features = encoder(obs)
+    action = action_expert(features, goal)
+    age = now() - obs.capture_time
+    log(age, inference_latency, action_status)
+    if stale(obs): defer_or_reobserve()
+
+입출력 및 계산 흐름을 설명하기 위한 의사코드이며 모델 전체의 실제 구현 또는 검증 결과가 아니다.
+
+<div class="rl-caution">
+
+**헷갈리기 쉬운 핵심**  
+미래 감독 학습과 추론 중 미래 rollout은 서로 다른 설계다. 1회 GPU inference 시간과 전체 sense→decision→execute의 지연을 구분한다.
+
+</div>
+
+관련 개념: [월요 논문 세미나 01](Weekly-01.html) · [Jev 계열 선행연구](Jev.html) · [시각에서 행동까지 · 8시간 워크북](Vision-to-Action-8h.html)
+
+[본문으로 이어서 읽기 ↓](#sec2)
+
+</div>
+
+<div class="rl-reading-divider">
+
+DETAILED PAPER WALKTHROUGH · 원문 그림, 방법, 실험과 해석
+
+</div>
 
 <div class="shelf-bar">
 
@@ -9,16 +285,6 @@
 <div>
 
 [기술 실습 ↓](#shelf-tech-lab) · [연관 교재 ↓](#shelf-related-end)
-
-</div>
-
-</div>
-
-<div>
-
-<div class="bar">
-
-**RESEARCH NOTES · 002**
 
 </div>
 
@@ -81,6 +347,13 @@
 <div class="section card">
 
 ## 1. MimicNow \| 잘 안 되는 동작부터 가르친다
+
+<div class="rl-source-mini">
+
+**원전 · MimicNow**  
+<a href="https://arxiv.org/pdf/2612.39768v1#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 [원문](https://arxiv.org/html/2612.39768v1) · [공식 코드](https://github.com/wangyenjen/MimicNow) · 사용자 지정. 원문 12/23 공개. 핵심 질문: 129,514개의 긴 동작 목록을 같은 15분 동안 골고루 돌리는 것이 가장 좋은 방법일까?
 
@@ -178,6 +451,13 @@ Table XVI, 32-step rollout에서 모델 gradient와 물리 finite difference gra
 <div class="section card">
 
 ## 2. WAM Beats VLA \| 월드모델 학습의 효과를 분리해서 비교
+
+<div class="rl-source-mini">
+
+**원전 · WAM Beats VLA**  
+<a href="https://arxiv.org/pdf/2612.41454#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 [원문](https://arxiv.org/html/2612.41454v1) · [HF 12/25](https://huggingface.co/papers/2612.41454) · [코드](https://github.com/iPPLab/WAM-vs-VLA). 원문 12/24. 이번 주 HF 선택 중 가장 중요한 실험 설계.
 
@@ -309,6 +589,13 @@ Fig. 2의 114개 task별 결과는 WAM 62승/20무/32패. 평균이 더 높다�
 
 ## 3. HomeBody \| 공간 지도와 의미 기억을 가진 상위 에이전트
 
+<div class="rl-source-mini">
+
+**원전 · HomeBody**  
+<a href="https://arxiv.org/pdf/2612.36163v1#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
+
 [원문](https://arxiv.org/html/2612.36163v1) · [프로젝트](https://tml.stanford.edu/homebody/) · 선정 논문. 원문 12/22 공개.
 
 ### 직관: 주소와 물건 위치는 서로 다르다
@@ -372,6 +659,13 @@ System 2 역할을 갖는 VLM은 판단을 하고, System 1과 0에 해당하는
 <div class="section card">
 
 ## 4. YanLing \| 영상으로부터 접촉을 가르치고, 상태를 확인한 후 다음 단계로
+
+<div class="rl-source-mini">
+
+**원전 · YanLing**  
+<a href="https://arxiv.org/pdf/2612.41243v1#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 [원문](https://arxiv.org/html/2612.41243v1) · 선정 논문. 원문 12/24 공개. MimicNow는 많은 기존 참조 궤적의 효율적 추종에 초점이 있고 여기서는 영상·문장으로부터 재사용 가능한 접촉 작업을 구성한다.
 
@@ -490,6 +784,13 @@ Table 22에서 gate가 켜진 상태로 동일 51개 시뮬레이션 시작을 �
 
 ## 5. JevBot \| 텍스트로 생각하지 않고 다음 Keyframe을 고른다
 
+<div class="rl-source-mini">
+
+**원전 · JevBot**  
+<a href="https://arxiv.org/pdf/2612.38446#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
+
 **연결해서 읽기**<a href="Jev.html#vev" class="shelf-inline">Jev 계열 선행연구 ↗</a>
 
 [원문](https://arxiv.org/html/2612.38446v1) · [HF 12/24](https://huggingface.co/papers/2612.38446) · [코드](https://github.com/AIGeeksGroup/JevBot). 12/23 공개.
@@ -543,6 +844,13 @@ RLBench-18 성공은 supervised 53.6%, RURL 후 59.1%. 실물 RM75용 디지털 
 <div class="section card">
 
 ## 6. SwiftWAM \| 현재 관측은 최신, 시각적 계획은 이전 것일 수 있다
+
+<div class="rl-source-mini">
+
+**원전 · SwiftWAM**  
+<a href="https://arxiv.org/pdf/2612.29342#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 [원문](https://arxiv.org/html/2612.29342v1) · [HF 12/22](https://huggingface.co/papers/2612.29342). 원문 12/17.
 
@@ -600,6 +908,13 @@ RLBench-18 성공은 supervised 53.6%, RURL 후 59.1%. 실물 RM75용 디지털 
 <div class="section card">
 
 ## 7. Hidden Positives \| 정답이 하나가 아닐 때 평가가 왜곡된다
+
+<div class="rl-source-mini">
+
+**원전 · Hidden Positives**  
+<a href="https://arxiv.org/pdf/2612.33656#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 [원문](https://arxiv.org/html/2612.33656v1) · [HF 논문](https://huggingface.co/papers/2612.33656). HF 12/22, 원문 12/20. 주제 밖이지만 평가 방법의 인사이트가 직접적이다.
 

@@ -1,6 +1,250 @@
 # 월요 논문 세미나 01
 
-2026-12-21 · 공개 연구 기반 교육자료 | [HTML 교재](Weekly-01.html) · [서재 목록](../index.html)
+[HTML 교재](Weekly-01.html) · [연구 서재](../index.html)
+
+<div id="rl-overview">
+
+<div class="rl-kicker">
+
+RESEARCH NOTES · 주간 논문 · ALPAMAYO-STYLE
+
+</div>
+
+# 월요 논문 세미나 01
+
+2026-12-21 · 그림 중심 읽기 / 수식과 의사코드 / 상세 모드
+
+<div class="rl-question">
+
+핵심 질문 · 상위 Planner가 하위 Actor에게 넘겨야 하는 정보의 표현은 무엇인가?
+
+</div>
+
+## 01 · 원전부터 확인하기
+
+<div class="rl-source-list">
+
+<div class="rl-paper-card rl-hascover">
+
+<a href="https://arxiv.org/pdf/2612.23105v1#page=1" class="rl-cover-link" target="_blank" rel="noopener"></a>
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**What Should a Planner Tell an Action Model?**
+
+원문 PDF 첫 페이지 · CC BY 4.0 · 크기/압축 조정
+
+<a href="https://arxiv.org/pdf/2612.23105v1#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">라이선스</a> · [본문 해설 ↓](#p1)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**From My Robot to Yours: OpenSauce**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2612.17072v2#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#p2)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card rl-hascover">
+
+<a href="https://arxiv.org/pdf/2612.17541v2#page=1" class="rl-cover-link" target="_blank" rel="noopener"></a>
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Benchmarking and Improving Robot Policies under Timing Shifts of Uncontrolled Partners**
+
+원문 PDF 첫 페이지 · CC BY 4.0 · 크기/압축 조정
+
+<a href="https://arxiv.org/pdf/2612.17541v2#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">라이선스</a> · [본문 해설 ↓](#p3)
+
+</div>
+
+</div>
+
+</div>
+
+나머지 원전 2편 보기
+
+<div class="rl-source-list">
+
+<div class="rl-paper-card rl-hascover">
+
+<a href="https://arxiv.org/pdf/2612.22942v1#page=1" class="rl-cover-link" target="_blank" rel="noopener"></a>
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Track Action Model**
+
+원문 PDF 첫 페이지 · CC BY 4.0 · 크기/압축 조정
+
+<a href="https://arxiv.org/pdf/2612.22942v1#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">라이선스</a> · [본문 해설 ↓](#p4)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Cheap to Adapt, Easy to Attack**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2612.16507v1#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#p5)
+
+</div>
+
+</div>
+
+</div>
+
+## 02 · 전체 구조와 입출력
+
+<div id="rl-figure-preview" class="rl-original-preview" hidden="">
+
+<div class="rl-figure-target">
+
+</div>
+
+<div>
+
+<div class="rl-kicker">
+
+ORIGINAL FIGURE · 원문 도판 먼저 보기
+
+</div>
+
+Fig.1 · 전체 시스템과 4종 맥락
+
+원문과 비교하며 각 모듈의 연결 순서를 읽는다. 공식 그림·출처·실험의 상세 해설은 아래 본문을 참조.
+
+</div>
+
+</div>
+
+<div class="rl-flow" aria-label="설명용 데이터 흐름">
+
+<div>
+
+**상태관측**<span class="small">이미지·피드백</span>
+
+</div>
+
+<div>
+
+**Planner**<span class="small">목표/맥락</span>
+
+</div>
+
+<div>
+
+**Actor**<span class="small">행동 후보/시퀀스</span>
+
+</div>
+
+<div>
+
+**평가**<span class="small">실행권한과 오류 구분</span>
+
+</div>
+
+</div>
+
+설명용 구조도. 실제 논문 파라미터·입력 조건·학습 방법은 각 원문과 본문을 참고한다.
+
+## 03 · 기술 심화 \| 수식과 텐서 흐름
+
+<div class="rl-equation" role="math">
+
+a\_{t:t+H−1} ∼ πθ(· \| o_t, g, c); context c ≠ verified state
+
+</div>
+
+o_t  
+현재 관측과 정렬된 상태.
+
+g  
+목표 또는 지시.
+
+c  
+상위 계획기의 전달 맥락. 타입과 시간·출처를 명시.
+
+H  
+Actor가 출력하는 행동 시간 길이. 실제 제어 주기와 별개.
+
+πθ  
+관측과 맥락에 조건부인 학습 정책.
+
+계산 예시 · 의사코드 자세히
+
+같은 RGB 입력에서 지시가 "왼쪽 물체"와 "오른쪽 물체"일 때 g만 바뀐다. 추가 장면 설명 c가 틀리면 정책 출력이 오히려 흔들릴 수 있다. 관측을 고정하고 c의 종류/정확도를 바꾸는 비교는 맥락 효과를 분리하는 교육용 실험이다.
+
+    context = planner(obs, goal)
+    proposal = actor(obs, goal, context)
+    # 동일한 obs/goal에서 context만 바꾼 대조군을 비교
+    check_context_freshness(context)
+    record(action_quality, defer, latency)
+
+입출력 및 계산 흐름을 설명하기 위한 의사코드이며 모델 전체의 실제 구현 또는 검증 결과가 아니다.
+
+<div class="rl-caution">
+
+**헷갈리기 쉬운 핵심**  
+Planner 목표 선택, Actor의 실제 수행, 독립적인 상태 확인은 분리한다. 논문 수치는 각 논문의 데이터셋과 실험 조건에서 읽는다.
+
+</div>
+
+관련 개념: [Jev 계열 선행연구](Jev.html) · [시각에서 행동까지 · 8시간 워크북](Vision-to-Action-8h.html) · [월요 논문 세미나 02 · 스킬과 계층형 자율화](Weekly-02.html)
+
+[본문으로 이어서 읽기 ↓](#p1)
+
+</div>
+
+<div class="rl-reading-divider">
+
+DETAILED PAPER WALKTHROUGH · 원문 그림, 방법, 실험과 해석
+
+</div>
 
 <div class="shelf-bar">
 
@@ -11,16 +255,6 @@
 [기술 실습 ↓](#shelf-tech-lab) · [연관 교재 ↓](#shelf-related-end)
 
 </div>
-
-</div>
-
-<div id="lesson-topbar">
-
-<a href="#top" class="lesson-brand">주간 논문 세미나</a>
-
-</div>
-
-<div id="lesson-progress" aria-hidden="true">
 
 </div>
 
@@ -127,6 +361,13 @@ RESEARCH RADAR · ISSUE 01 · 2026.12.21
 <span class="tag">01 · 최우선 · System 2 ↔ 1</span>
 
 ## What Should a Planner Tell an Action Model?
+
+<div class="rl-source-mini">
+
+**원전 · What Should a Planner Tell an Action Model?**  
+<a href="https://arxiv.org/pdf/2612.23105v1#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a> · 위 첫 페이지 캡처와 함께 읽기
+
+</div>
 
 <div class="q-core">
 
@@ -370,6 +611,13 @@ Q. 17.1→52.0은 planner가 커져서 얻은 향상인가? A. 같은 9B 배치�
 
 ## From My Robot to Yours: OpenSauce
 
+<div class="rl-source-mini">
+
+**원전 · From My Robot to Yours: OpenSauce**  
+<a href="https://arxiv.org/pdf/2612.17072v2#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
+
 <div class="q-core">
 
 <span class="small">핵심 질문</span>새 장비에서도 이전의 스킬 지식을 다시 쓰려면 무엇을 분리해야 할까?
@@ -604,6 +852,13 @@ Q. 스킬 파일을 이식하면 장비마다 모델을 학습할 필요가 전�
 <span class="tag">03 · 스킬 전환 · 시간적 불확실성</span>
 
 ## CollaParte / Fermata: 맞는 단계도 제때 실행해야 한다
+
+<div class="rl-source-mini">
+
+**원전 · Benchmarking and Improving Robot Policies under Timing Shifts of Uncontrolled Partners**  
+<a href="https://arxiv.org/pdf/2612.17541v2#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a> · 위 첫 페이지 캡처와 함께 읽기
+
+</div>
 
 <div class="q-core">
 
@@ -857,6 +1112,13 @@ Q. 완벽한 상위 플래너가 있으면 타이밍 문제가 해결되는가? 
 
 ## Track Action Model (TAM): 점 추적기를 미래 예측 모델로
 
+<div class="rl-source-mini">
+
+**원전 · Track Action Model**  
+<a href="https://arxiv.org/pdf/2612.22942v1#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a> · 위 첫 페이지 캡처와 함께 읽기
+
+</div>
+
 **연결해서 읽기**<a href="Vision-to-Action-8h.html#M7" class="shelf-inline">시각에서 행동까지 · 8시간 워크북 ↗</a>
 
 <div class="q-core">
@@ -1075,6 +1337,13 @@ Q. TAM은 tracking만 하는 모듈인가? A. 아니다. 학습된 미래 특징
 <span class="tag">05 · Jev · 신뢰성 / 인접 분야</span>
 
 ## Cheap to Adapt, Easy to Attack: 같은 계열 모델은 같은 실수를 할 수 있다
+
+<div class="rl-source-mini">
+
+**원전 · Cheap to Adapt, Easy to Attack**  
+<a href="https://arxiv.org/pdf/2612.16507v1#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 <div class="q-core">
 

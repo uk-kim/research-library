@@ -1,6 +1,202 @@
 # Jev 계열 선행연구
 
-2026-12-18 · 공개 연구 기반 교육자료 | [HTML 교재](Jev.html) · [서재 목록](../index.html)
+[HTML 교재](Jev.html) · [연구 서재](../index.html)
+
+<div id="rl-overview">
+
+<div class="rl-kicker">
+
+RESEARCH NOTES · 판단·행동·미래 예측 · ALPAMAYO-STYLE
+
+</div>
+
+# Jev 계열 선행연구
+
+2026-12-18 · 그림 중심 읽기 / 수식과 의사코드 / 상세 모드
+
+<div class="rl-question">
+
+핵심 질문 · 제한된 답의 확률을 한 번에 계산하는 모델에서 confidence와 calibration을 어떻게 구별할까?
+
+</div>
+
+## 01 · 원전부터 확인하기
+
+<div class="rl-source-list">
+
+<div class="rl-paper-card rl-hascover">
+
+<a href="https://proceedings.mlr.press/v70/guo17a/guo17a.pdf#page=1" class="rl-cover-link" target="_blank" rel="noopener"></a>
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**On Calibration of Modern Neural Networks**
+
+원문 PDF 첫 페이지 · CC BY 4.0 · 크기/압축 조정
+
+<a href="https://proceedings.mlr.press/v70/guo17a/guo17a.pdf#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">라이선스</a> · [본문 해설 ↓](#common)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card rl-hascover">
+
+<a href="https://proceedings.mlr.press/v306/zhu26ba.html" class="rl-cover-link" target="_blank" rel="noopener"></a>
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**FreeRet: MLLMs as Training-Free Retrievers**
+
+원문 PDF 첫 페이지 · CC BY 4.0 · 크기/압축 조정
+
+<a href="https://proceedings.mlr.press/v306/zhu26ba.html" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">라이선스</a> · [본문 해설 ↓](#mjev)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card rl-hascover">
+
+<a href="https://proceedings.mlr.press/v139/schlag21a/schlag21a.pdf#page=1" class="rl-cover-link" target="_blank" rel="noopener"></a>
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Linear Transformers Are Secretly Fast Weight Programmers**
+
+원문 PDF 첫 페이지 · CC BY 4.0 · 크기/압축 조정
+
+<a href="https://proceedings.mlr.press/v139/schlag21a/schlag21a.pdf#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">라이선스</a> · [본문 해설 ↓](#mem)
+
+</div>
+
+</div>
+
+</div>
+
+## 02 · 전체 구조와 입출력
+
+<div id="rl-figure-preview" class="rl-original-preview" hidden="">
+
+<div class="rl-figure-target">
+
+</div>
+
+<div>
+
+<div class="rl-kicker">
+
+ORIGINAL FIGURE · 원문 도판 먼저 보기
+
+</div>
+
+Calibration · Fig. 1 (PDF p.1) 원문 · PMLR 출판본 CC BY 4.0 · 원문 그림 영역 발췌·크기 조정 · 출판권 안내 · CC BY 4.0
+
+원문과 비교하며 각 모듈의 연결 순서를 읽는다. 공식 그림·출처·실험의 상세 해설은 아래 본문을 참조.
+
+</div>
+
+</div>
+
+<div class="rl-flow" aria-label="설명용 데이터 흐름">
+
+<div>
+
+**관측+질문**<span class="small">이미지/상태</span>
+
+</div>
+
+<div>
+
+**후보 집합 C**<span class="small">명시적 선택지</span>
+
+</div>
+
+<div>
+
+**로짓 ℓ**<span class="small">후보별 점수</span>
+
+</div>
+
+<div>
+
+**확률·보류**<span class="small">검증된 판단</span>
+
+</div>
+
+</div>
+
+설명용 구조도. 실제 논문 파라미터·입력 조건·학습 방법은 각 원문과 본문을 참고한다.
+
+## 03 · 기술 심화 \| 수식과 텐서 흐름
+
+<div class="rl-equation" role="math">
+
+p_i = exp(ℓ_i/T) / Σ_j exp(ℓ_j/T); Brier = (1/m)Σ_n(p_n−y_n)²
+
+</div>
+
+ℓ_i  
+선택지 i의 score/logit. 공개 구현에 따라 산출 방식이 다름.
+
+T  
+temperature. 값이 커지면 분포가 부드러워진다.
+
+p_n,y_n  
+이진 사건의 예측 확률과 독립 정답(0/1).
+
+m  
+별도 validation/test에서 비교한 샘플 수.
+
+계산 예시 · 의사코드 자세히
+
+세 후보 로짓 \[2,1,0\]에서 T=1이면 \[0.665,0.245,0.090\] 근사. 후보 A를 0.665로 고른다고 물리적으로 66.5% 안전이라는 뜻은 아니다. 실제 정답률과 calibration을 별도 표본에서 측정한다.
+
+    logits = decision_model(observation, candidates)
+    p = softmax(logits / temperature)
+    choice = argmax(p)
+    if observation_is_stale or evidence_insufficient:
+        return DEFER
+    return typed_decision(choice, probabilities=p)
+
+입출력 및 계산 흐름을 설명하기 위한 의사코드이며 모델 전체의 실제 구현 또는 검증 결과가 아니다.
+
+<div class="rl-caution">
+
+**헷갈리기 쉬운 핵심**  
+공개 Jev 계열의 모델·SDK·논문과 독립된 개념을 구분한다. 보정은 실제 해당 과제 분포의 독립 정답으로 검증해야 하며 생성 텍스트 생략이 안전 보증은 아니다.
+
+</div>
+
+관련 개념: [QKV 입문](QKV.html) · [KV 캐시 특집](KV-Cache.html) · [VLM 03 · 시각·언어 연결과 토큰 압축](VLM-03.html)
+
+[본문으로 이어서 읽기 ↓](#common)
+
+</div>
+
+<div class="rl-reading-divider">
+
+DETAILED PAPER WALKTHROUGH · 원문 그림, 방법, 실험과 해석
+
+</div>
 
 <div class="shelf-bar">
 
@@ -11,16 +207,6 @@
 [기술 실습 ↓](#shelf-tech-lab) · [연관 교재 ↓](#shelf-related-end)
 
 </div>
-
-</div>
-
-<div id="lesson-topbar">
-
-<a href="#top" class="lesson-brand">Jev 선행연구</a>
-
-</div>
-
-<div id="lesson-progress" aria-hidden="true">
 
 </div>
 
@@ -101,6 +287,13 @@
 <span class="tag">01 · 공통 뿌리</span>
 
 ## 어텐션, 다음 토큰, 판단 점수는 어디서 갈라지나?
+
+<div class="rl-source-mini">
+
+**원전 · On Calibration of Modern Neural Networks**  
+<a href="https://proceedings.mlr.press/v70/guo17a/guo17a.pdf#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a> · 위 첫 페이지 캡처와 함께 읽기
+
+</div>
 
 **연결해서 읽기**<a href="QKV.html" class="shelf-inline">QKV 입문 ↗</a>
 
@@ -365,6 +558,13 @@ Qwen2-VL 사례를 보면 사진은 먼저 시각 인코더에서 패치 특징�
 
 ## MJev-Spatial: 선택지의 내용과 질문을 직접 맞춰보는 모델
 
+<div class="rl-source-mini">
+
+**원전 · FreeRet: MLLMs as Training-Free Retrievers**  
+<a href="https://proceedings.mlr.press/v306/zhu26ba.html" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a> · 위 첫 페이지 캡처와 함께 읽기
+
+</div>
+
 **연결해서 읽기**<a href="VLM-03.html#c2" class="shelf-inline">VLM 03 · 시각·언어 연결과 토큰 압축 ↗</a>
 
 <div class="papev">
@@ -559,6 +759,13 @@ Qwen2-VL 사례를 보면 사진은 먼저 시각 인코더에서 패치 특징�
 <span class="tag">04 · 갈래 C / 계층형 로봇 논문</span>
 
 ## MemJev: 프레임은 지나가도 다음 판단에 필요한 단서는 남긴다
+
+<div class="rl-source-mini">
+
+**원전 · Linear Transformers Are Secretly Fast Weight Programmers**  
+<a href="https://proceedings.mlr.press/v139/schlag21a/schlag21a.pdf#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a> · 위 첫 페이지 캡처와 함께 읽기
+
+</div>
 
 **연결해서 읽기**<a href="KV-Cache.html#llm" class="shelf-inline">KV 캐시 특집 ↗</a>
 

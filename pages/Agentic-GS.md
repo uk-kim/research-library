@@ -1,6 +1,176 @@
 # Agentic GS · 가우시안 스플래팅
 
-2026-12-31 · 공개 연구 기반 교육자료 | [HTML 교재](Agentic-GS.html) · [서재 목록](../index.html)
+[HTML 교재](Agentic-GS.html) · [연구 서재](../index.html)
+
+<div id="rl-overview">
+
+<div class="rl-kicker">
+
+RESEARCH NOTES · 공간인지·3D · ALPAMAYO-STYLE
+
+</div>
+
+# Agentic GS · 가우시안 스플래팅
+
+2026-12-31 · 그림 중심 읽기 / 수식과 의사코드 / 상세 모드
+
+<div class="rl-question">
+
+핵심 질문 · 3D 가우시안이 화면의 픽셀 기여도로 변환될 때 어떤 계산과 오차가 생기는가?
+
+</div>
+
+## 01 · 원전부터 확인하기
+
+<div class="rl-source-list">
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+OFFICIAL SOURCE
+
+</div>
+
+**Agentic GS · RSI-3D 공식 연구 프로젝트**
+
+공식 프로젝트 자료
+
+<a href="https://github.com/RSI-3D/RSI-3D/tree/main/open-research/agentic-gs" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#ch2)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**3D Gaussian Splatting for Real-Time Radiance Field Rendering**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2308.04079#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#ch3)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**FastGS**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2511.04283#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#ch4)
+
+</div>
+
+</div>
+
+</div>
+
+## 02 · 전체 구조와 입출력
+
+원문 그림은 위 원전 링크에서 확인. 아래 흐름은 설명용 자체 구성도이며 원문 도판의 복제가 아니다.
+
+<div class="rl-flow" aria-label="설명용 데이터 흐름">
+
+<div>
+
+**다중 시점 RGB**<span class="small">보정된 카메라</span>
+
+</div>
+
+<div>
+
+**3D Gaussian**<span class="small">μ,Σ,α,색</span>
+
+</div>
+
+<div>
+
+**투영·합성**<span class="small">2D splat</span>
+
+</div>
+
+<div>
+
+**최적화/압축**<span class="small">복원 손실·크기</span>
+
+</div>
+
+</div>
+
+설명용 구조도. 실제 논문 파라미터·입력 조건·학습 방법은 각 원문과 본문을 참고한다.
+
+## 03 · 기술 심화 \| 수식과 텐서 흐름
+
+<div class="rl-equation" role="math">
+
+Σ₂ᴅ ≈ J R Σ₃ᴅ Rᵀ Jᵀ; C = Σᵢ Tᵢ αᵢ cᵢ; Tᵢ=∏ⱼ\<ᵢ(1−αⱼ)
+
+</div>
+
+Σ₃ᴅ  
+3×3 공분산, 3D 중심 μ 주변의 방향과 크기.
+
+R,J  
+카메라 회전과 국소 투영 Jacobian(2×3).
+
+αᵢ  
+가우시안 i의 특정 픽셀 불투명도, \[0,1\].
+
+cᵢ,Tᵢ  
+색과 앞쪽 가우시안들의 누적 투과율. 가시 순서에 따라 결과가 달라진다.
+
+계산 예시 · 의사코드 자세히
+
+앞 요소 색 1, α=0.6, 뒤 요소 색 0.2, α=0.5, 배경=0이면 C=0.6×1+(1−0.6)×0.5×0.2=0.64. 뒤로 전달되는 투과율은 0.4×0.5=0.2. 원문의 실제 장면을 재구성한 수치가 아닌 한 픽셀 toy example.
+
+    C, T = 0.0, 1.0
+    for g in front_to_back_gaussians:
+        alpha = projected_opacity(g, pixel)
+        C += T * alpha * color(g, view)
+        T *= (1-alpha)
+    C += T * background
+
+입출력 및 계산 흐름을 설명하기 위한 의사코드이며 모델 전체의 실제 구현 또는 검증 결과가 아니다.
+
+<div class="rl-caution">
+
+**헷갈리기 쉬운 핵심**  
+Fast 0.876초는 공통 GPU 입력 준비 이후의 측정 구간이며 촬영/SfM/입력 준비의 지연은 별도. PSNR 개선은 정량적인 3D 형상 정확도까지 보장하지 않는다.
+
+</div>
+
+관련 개념: [점군에서 행동으로](PointCloud.html) · [VLM 02 · 이미지 인코더와 공간 정보](VLM-02.html) · [GPTQ와 헤시안 행렬](GPTQ-Hessian.html)
+
+[본문으로 이어서 읽기 ↓](#ch3)
+
+</div>
+
+<div class="rl-reading-divider">
+
+DETAILED PAPER WALKTHROUGH · 원문 그림, 방법, 실험과 해석
+
+</div>
 
 <div class="shelf-bar">
 
@@ -75,6 +245,13 @@ RSI-3D의 Agentic GS는 카메라 자세가 알려진 사진과 희소 점군을
 
 ## Fast와 Light가 최적화하는 변수
 
+<div class="rl-source-mini">
+
+**원전 · Agentic GS · RSI-3D 공식 연구 프로젝트**  
+<a href="https://github.com/RSI-3D/RSI-3D/tree/main/open-research/agentic-gs" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
+
 <div class="flow">
 
 **공통 데이터 · 카메라와 사진, 희소 점군**
@@ -109,6 +286,13 @@ Fast의 세 설정은 각 시간 예산에 맞춰 최적화한 구현이다. Lig
 <span class="small">**03** 가우시안　*7분*</span>
 
 ## 3차원 분포가 화면에 남기는 타원
+
+<div class="rl-source-mini">
+
+**원전 · 3D Gaussian Splatting for Real-Time Radiance Field Rendering**  
+<a href="https://arxiv.org/pdf/2308.04079#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 **연결해서 읽기**<a href="PointCloud.html#pc-start" class="shelf-inline">점군에서 행동으로 ↗</a>
 
@@ -152,6 +336,13 @@ Fast의 세 설정은 각 시간 예산에 맞춰 최적화한 구현이다. Lig
 <span class="small">**04** Fast　*6분*</span>
 
 ## 제한된 시간 안에 어느 부분을 갱신하는가?
+
+<div class="rl-source-mini">
+
+**원전 · FastGS**  
+<a href="https://arxiv.org/pdf/2511.04283#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 ### 준비 단계와 반복 최적화
 

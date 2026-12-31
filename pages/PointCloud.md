@@ -1,6 +1,221 @@
 # 점군에서 행동으로
 
-2026-12-13 · 공개 연구 기반 교육자료 | [HTML 교재](PointCloud.html) · [서재 목록](../index.html)
+[HTML 교재](PointCloud.html) · [연구 서재](../index.html)
+
+<div id="rl-overview">
+
+<div class="rl-kicker">
+
+RESEARCH NOTES · 공간인지·3D · ALPAMAYO-STYLE
+
+</div>
+
+# 점군에서 행동으로
+
+2026-12-13 · 그림 중심 읽기 / 수식과 의사코드 / 상세 모드
+
+<div class="rl-question">
+
+핵심 질문 · 점군 특징과 공간 관계를 행동 또는 미래 예측에 연결하려면 출력 텐서를 어떻게 설계할까?
+
+</div>
+
+## 01 · 원전부터 확인하기
+
+<div class="rl-source-list">
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Utonia: Toward One Encoder for All Point Clouds**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2603.03283v2#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#utonia)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Concerto: Joint 2D-3D Self-Supervised Learning Emerges Spatial Representations**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2510.23607v2#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#concerto)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**PointACT**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2605.21414v1#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#pointact)
+
+</div>
+
+</div>
+
+</div>
+
+나머지 원전 1편 보기
+
+<div class="rl-source-list">
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**PointWorld**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2601.03782v1#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#pointworld)
+
+</div>
+
+</div>
+
+</div>
+
+## 02 · 전체 구조와 입출력
+
+<div id="rl-figure-preview" class="rl-original-preview" hidden="">
+
+<div class="rl-figure-target">
+
+</div>
+
+<div>
+
+<div class="rl-kicker">
+
+ORIGINAL FIGURE · 원문 도판 먼저 보기
+
+</div>
+
+Utonia · Zhang 외 · arXiv:2603.03283v2 · Fig. 2 · CC BY 4.0. 원문 그림 · CC BY 4.0 · 표시용 크기 조정/JPEG 변환, 의미 변경 없음.
+
+원문과 비교하며 각 모듈의 연결 순서를 읽는다. 공식 그림·출처·실험의 상세 해설은 아래 본문을 참조.
+
+</div>
+
+</div>
+
+<div class="rl-flow" aria-label="설명용 데이터 흐름">
+
+<div>
+
+**점군 P**<span class="small">N×(3+F)</span>
+
+</div>
+
+<div>
+
+**3D backbone**<span class="small">N×D 또는 voxel</span>
+
+</div>
+
+<div>
+
+**task head**<span class="small">후보 점·자세</span>
+
+</div>
+
+<div>
+
+**policy/world model**<span class="small">행동·미래 특징</span>
+
+</div>
+
+</div>
+
+설명용 구조도. 실제 논문 파라미터·입력 조건·학습 방법은 각 원문과 본문을 참고한다.
+
+## 03 · 기술 심화 \| 수식과 텐서 흐름
+
+<div class="rl-equation" role="math">
+
+P={p_i}; z_i=Fθ(p_i, ℕ(i)), z_global=pool({z_i})
+
+</div>
+
+p_i  
+점의 xyz와 선택적 색/센서 특징.
+
+ℕ(i)  
+공간적 이웃. 거리·격자·attention 등 실제 구현에 따라 정의.
+
+z_i  
+점/패치 수준 공간 특징. global pooling은 위치별 정보를 잃을 수 있음.
+
+head  
+출력 요구(분할, 후보 점, 행동 등)에 맞게 별도 학습하는 모듈.
+
+계산 예시 · 의사코드 자세히
+
+N=1024 점, D=128 특징이면 점별 행렬 \[1024,128\]. global pooling \[1,128\]만으로는 어떤 점이 위험한 위치인지 복원하기 어려울 수 있다. 후보 point별 score head는 \[1024,1\]을 반환할 수 있다(설명용 구조).
+
+    Z = point_encoder(P)               # [N,D] illustrative
+    score = pointwise_head(Z)           # [N,1]
+    valid = observed_region_mask(P)
+    ids = rank(score, valid)[:K]
+    # 목표 후보는 point index뿐 아니라 좌표계/가시성/유효시각과 함께 기록
+
+입출력 및 계산 흐름을 설명하기 위한 의사코드이며 모델 전체의 실제 구현 또는 검증 결과가 아니다.
+
+<div class="rl-caution">
+
+**헷갈리기 쉬운 핵심**  
+Utonia/Concerto 같은 encoder와 PointACT 정책, PointWorld 행동 조건부 예측기는 각각 다른 입력·출력 역할이다. 동일 성능·센서·기하 정확도를 가정하지 않는다.
+
+</div>
+
+관련 개념: [VLM 02 · 이미지 인코더와 공간 정보](VLM-02.html) · [Agentic GS · 가우시안 스플래팅](Agentic-GS.html) · [안정적인 물체 배치 · 논문 10편](Placement.html)
+
+[본문으로 이어서 읽기 ↓](#compare)
+
+</div>
+
+<div class="rl-reading-divider">
+
+DETAILED PAPER WALKTHROUGH · 원문 그림, 방법, 실험과 해석
+
+</div>
 
 <div class="shelf-bar">
 
@@ -11,16 +226,6 @@
 [기술 실습 ↓](#shelf-tech-lab) · [연관 교재 ↓](#shelf-related-end)
 
 </div>
-
-</div>
-
-<div id="lesson-topbar">
-
-<a href="#top" class="lesson-brand">점군에서 행동으로</a>
-
-</div>
-
-<div id="lesson-progress" aria-hidden="true">
 
 </div>
 
@@ -112,6 +317,13 @@
 </div>
 
 ## Utonia: 점무더기를 읽을 줄 아는 눈
+
+<div class="rl-source-mini">
+
+**원전 · Utonia: Toward One Encoder for All Point Clouds**  
+<a href="https://arxiv.org/pdf/2603.03283v2#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 <div class="q-core">
 
@@ -334,6 +546,13 @@
 
 ## Concerto: 사진과 점군을 같이 보고 배운 눈
 
+<div class="rl-source-mini">
+
+**원전 · Concerto: Joint 2D-3D Self-Supervised Learning Emerges Spatial Representations**  
+<a href="https://arxiv.org/pdf/2510.23607v2#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
+
 **연결해서 읽기**<a href="VLM-02.html" class="shelf-inline">VLM 02 · 이미지 인코더와 공간 정보 ↗</a>
 
 <div class="q-core">
@@ -503,6 +722,13 @@
 </div>
 
 ## PointACT: 행동할 때 3D를 다시 들여다본다
+
+<div class="rl-source-mini">
+
+**원전 · PointACT**  
+<a href="https://arxiv.org/pdf/2605.21414v1#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 <div class="q-core">
 
@@ -715,6 +941,13 @@ LIBERO·RLBench 시뮬뿐 아니라 **SO-100·UR5 실물 로봇팔**도 실험�
 </div>
 
 ## PointWorld: ‘이렇게 하면?’을 미리 돌려본다
+
+<div class="rl-source-mini">
+
+**원전 · PointWorld**  
+<a href="https://arxiv.org/pdf/2601.03782v1#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 **연결해서 읽기**<a href="MotionLM.html" class="shelf-inline">MotionLM · 다중 미래 궤적 ↗</a>
 

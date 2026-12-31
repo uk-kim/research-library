@@ -1,6 +1,229 @@
 # 시각에서 행동까지 · 8시간 워크북
 
-2026-12-31 · 공개 연구 기반 교육자료 | [HTML 교재](Vision-to-Action-8h.html) · [서재 목록](../index.html)
+[HTML 교재](Vision-to-Action-8h.html) · [연구 서재](../index.html)
+
+<div id="rl-overview">
+
+<div class="rl-kicker">
+
+RESEARCH NOTES · 학습 로드맵 · ALPAMAYO-STYLE
+
+</div>
+
+# 시각에서 행동까지 · 8시간 워크북
+
+2026-12-31 · 그림 중심 읽기 / 수식과 의사코드 / 상세 모드
+
+<div class="rl-question">
+
+핵심 질문 · 한 번 관측한 장면에서 여러 행동 후보와 여러 미래 예측을 어떻게 구별할까?
+
+</div>
+
+## 01 · 원전부터 확인하기
+
+<div class="rl-source-list">
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Attention Is All You Need**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/1706.03762#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#P01)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card rl-hascover">
+
+<a href="https://proceedings.mlr.press/v139/radford21a/radford21a.pdf#page=1" class="rl-cover-link" target="_blank" rel="noopener"></a>
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Learning Transferable Visual Models From Natural Language Supervision**
+
+원문 PDF 첫 페이지 · CC BY 4.0 · 크기/압축 조정
+
+<a href="https://proceedings.mlr.press/v139/radford21a/radford21a.pdf#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">라이선스</a> · [본문 해설 ↓](#P03)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card rl-hascover">
+
+<a href="https://proceedings.mlr.press/v202/li23q/li23q.pdf#page=1" class="rl-cover-link" target="_blank" rel="noopener"></a>
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**BLIP-2**
+
+원문 PDF 첫 페이지 · CC BY 4.0 · 크기/압축 조정
+
+<a href="https://proceedings.mlr.press/v202/li23q/li23q.pdf#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">라이선스</a> · [본문 해설 ↓](#P04)
+
+</div>
+
+</div>
+
+</div>
+
+나머지 원전 2편 보기
+
+<div class="rl-source-list">
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**MotionLM**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2309.16534#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#ML)
+
+</div>
+
+</div>
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**Robotics Transformer 1**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2212.06817#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#M5)
+
+</div>
+
+</div>
+
+</div>
+
+## 02 · 전체 구조와 입출력
+
+원문 그림은 위 원전 링크에서 확인. 아래 흐름은 설명용 자체 구성도이며 원문 도판의 복제가 아니다.
+
+<div class="rl-flow" aria-label="설명용 데이터 흐름">
+
+<div>
+
+**관측 o**<span class="small">이미지·상태</span>
+
+</div>
+
+<div>
+
+**표현 z**<span class="small">Vision encoder</span>
+
+</div>
+
+<div>
+
+**후보 A\[N,H,D\]**<span class="small">행동 정책/계획</span>
+
+</div>
+
+<div>
+
+**예측→평가→실행**<span class="small">World Model/MPC</span>
+
+</div>
+
+</div>
+
+설명용 구조도. 실제 논문 파라미터·입력 조건·학습 방법은 각 원문과 본문을 참고한다.
+
+## 03 · 기술 심화 \| 수식과 텐서 흐름
+
+<div class="rl-equation" role="math">
+
+A∼π(·\|z,g), ŝ\_{t+1}=F(ŝ_t,a_t), a\* = argminₐ J(ŝ\_{t:t+H},a\_{t:t+H−1})
+
+</div>
+
+z,g  
+현재 관측 표현과 목표.
+
+N,H,D  
+후보 수, 계획 horizon, 한 시점 행동 차원(서로 다른 축).
+
+π  
+행동 후보를 만드는 정책 또는 샘플러.
+
+F  
+가상의 행동을 조건으로 미래를 예측하는 모델. 직접 정책에는 없을 수 있음.
+
+J  
+목표, 비용, 위험 등의 비교 기준. 안전 검증은 독립적으로 설계.
+
+계산 예시 · 의사코드 자세히
+
+3개의 후보를 각각 4시점, 7차원 행동으로 표현하면 A=\[3,4,7\]. 동일 장면에서 후보마다 F를 rollout해 목표 거리 등을 비교한다. 실행할 때는 선택 후보의 첫 시점 또는 짧은 chunk를 실행하고 다시 관측한다.
+
+    z = encoder(obs)
+    A = policy.sample(z, goal, n=3)  # [3, 4, 7] 가정
+    for candidate in A:
+        future = world_model.rollout(z, candidate)
+        cost = objective(future, goal)
+    select_best_feasible_candidate(); execute_first_action()
+
+입출력 및 계산 흐름을 설명하기 위한 의사코드이며 모델 전체의 실제 구현 또는 검증 결과가 아니다.
+
+<div class="rl-caution">
+
+**헷갈리기 쉬운 핵심**  
+Action 후보 축과 시간 축, 모델 샘플링 단계와 실제 제어 주기를 섞지 말자. 미래를 예측한다고 모든 행동을 계획하거나 안전을 보장하는 것은 아니다.
+
+</div>
+
+관련 개념: [VLM 01 · 이미지에서 토큰으로](VLM-01.html) · [VLM 02 · 이미지 인코더와 공간 정보](VLM-02.html) · [VLM 03 · 시각·언어 연결과 토큰 압축](VLM-03.html)
+
+[본문으로 이어서 읽기 ↓](#M7)
+
+</div>
+
+<div class="rl-reading-divider">
+
+DETAILED PAPER WALKTHROUGH · 원문 그림, 방법, 실험과 해석
+
+</div>
 
 <div class="shelf-bar">
 
@@ -292,6 +515,13 @@ A　감속
 
 ### Transformer
 
+<div class="rl-source-mini">
+
+**원전 · Attention Is All You Need**  
+<a href="https://arxiv.org/pdf/1706.03762#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
+
 <span class="small">2017　/　<a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">원문 ↗　arXiv 1706.03762</a></span>
 
 **연구 질문**　문장 순서대로 RNN을 실행하지 않고도 단어 사이 관계를 계산할 수 있을까?
@@ -335,6 +565,13 @@ A　감속
 </div>
 
 ### CLIP
+
+<div class="rl-source-mini">
+
+**원전 · Learning Transferable Visual Models From Natural Language Supervision**  
+<a href="https://proceedings.mlr.press/v139/radford21a/radford21a.pdf#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a> · 위 첫 페이지 캡처와 함께 읽기
+
+</div>
 
 <span class="small">2021　/　<a href="https://arxiv.org/abs/2103.00020" target="_blank" rel="noopener">원문 ↗　arXiv 2103.00020</a></span>
 
@@ -469,6 +706,13 @@ proj는 768→1024다. 마지막 방식은 가중치만 150,528×1,024개가 필
 </div>
 
 ### BLIP-2
+
+<div class="rl-source-mini">
+
+**원전 · BLIP-2**  
+<a href="https://proceedings.mlr.press/v202/li23q/li23q.pdf#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a> · 위 첫 페이지 캡처와 함께 읽기
+
+</div>
 
 <span class="small">2023　/　<a href="https://arxiv.org/abs/2301.12597" target="_blank" rel="noopener">원문 ↗　arXiv 2301.12597</a></span>
 
@@ -874,6 +1118,13 @@ V는 어휘 크기다. mask는 현재 성분에서 허용한 토큰만 남긴다
 
 ## MotionLM · 같은 장면에서 갈라지는 미래
 
+<div class="rl-source-mini">
+
+**원전 · MotionLM**  
+<a href="https://arxiv.org/pdf/2309.16534#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
+
 **연결해서 읽기**<a href="MotionLM.html#start" class="shelf-inline">MotionLM · 다중 미래 궤적 ↗</a>
 
 3교시의 자기회귀 샘플링을 여러 이동체의 궤적 예측에 적용한다. 이후 5교시에서는 예측한 움직임과 실행할 명령을 구분한다.
@@ -1181,6 +1432,13 @@ R=64, N=2, T=16이면 2,048번 순차 생성하는가?
 <span class="small">LESSON　05　 /　 04:00 – 05:00</span>
 
 ## 스킬 선택에서 행동 토큰까지
+
+<div class="rl-source-mini">
+
+**원전 · Robotics Transformer 1**  
+<a href="https://arxiv.org/pdf/2212.06817#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 같은 A·B·C가 스킬 이름일 때와 수치 명령일 때를 구분하고 ECoT가 추가하는 계산을 찾는다.
 

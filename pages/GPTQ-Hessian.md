@@ -1,6 +1,137 @@
 # GPTQ와 헤시안 행렬
 
-2026-12-30 · 공개 연구 기반 교육자료 | [HTML 교재](GPTQ-Hessian.html) · [서재 목록](../index.html)
+[HTML 교재](GPTQ-Hessian.html) · [연구 서재](../index.html)
+
+<div id="rl-overview">
+
+<div class="rl-kicker">
+
+RESEARCH NOTES · 기초·모델 효율 · ALPAMAYO-STYLE
+
+</div>
+
+# GPTQ와 헤시안 행렬
+
+2026-12-30 · 그림 중심 읽기 / 수식과 의사코드 / 상세 모드
+
+<div class="rl-question">
+
+핵심 질문 · 한 가중치의 양자화 오차를 다른 가중치 조정으로 왜 보상할 수 있는가?
+
+</div>
+
+## 01 · 원전부터 확인하기
+
+<div class="rl-source-list">
+
+<div class="rl-paper-card">
+
+<div>
+
+<div class="rl-kicker">
+
+RESEARCH PAPER
+
+</div>
+
+**GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers**
+
+원문 첫 페이지 / 게재본 직접 열기 · 공개 재사용 권리 및 확보 여부에 따라 캡처 대신 원문 연결
+
+<a href="https://arxiv.org/pdf/2210.17323#page=1" target="_blank" rel="noopener">원문/첫 페이지 열기 ↗</a> · [본문 해설 ↓](#objective)
+
+</div>
+
+</div>
+
+</div>
+
+## 02 · 전체 구조와 입출력
+
+원문 그림은 위 원전 링크에서 확인. 아래 흐름은 설명용 자체 구성도이며 원문 도판의 복제가 아니다.
+
+<div class="rl-flow" aria-label="설명용 데이터 흐름">
+
+<div>
+
+**보정 데이터 X**<span class="small">입력 활성값</span>
+
+</div>
+
+<div>
+
+**H≈2XXᵀ**<span class="small">출력 민감도</span>
+
+</div>
+
+<div>
+
+**Quantize**<span class="small">가중치 고정</span>
+
+</div>
+
+<div>
+
+**Residual update**<span class="small">남은 가중치 보정</span>
+
+</div>
+
+</div>
+
+설명용 구조도. 실제 논문 파라미터·입력 조건·학습 방법은 각 원문과 본문을 참고한다.
+
+## 03 · 기술 심화 \| 수식과 텐서 흐름
+
+<div class="rl-equation" role="math">
+
+L(δw)=δwᵀXXᵀδw; H=2XXᵀ; δw\* = e · H⁻¹\[:,i\] / H⁻¹\[i,i\]
+
+</div>
+
+X  
+입력 activation을 열로 모은 행렬 \[d_in,N\]. 행렬 방향은 본 예제의 관례.
+
+δw  
+가중치 변화 벡터 \[d_in\]. e=q(w_i)−w_i는 i번째 가중치의 고정된 반올림 오차.
+
+H  
+출력 재구성 제곱 오차의 Hessian. 입력 공분산에 비례하며 damping으로 역행렬 안정화를 돕는다.
+
+H⁻¹\[:,i\]  
+i번째 가중치 변화에 대응하는 최적 보정 방향. 보정은 아직 고정되지 않은 자유 변수에 적용.
+
+계산 예시 · 의사코드 자세히
+
+H=\[\[4,2\],\[2,3\]\]에서 i=1(첫 번째 요소), e=−0.4라면 H⁻¹의 첫 열은 \[3/8,−2/8\]. δw₂=e×(−2/3)=+0.2667. H의 상관항 때문에 두 번째 가중치를 움직이면 출력 오차를 일부 상쇄한다. 책의 toy 사례와 별개의 숫자 예시다.
+
+    H = 2 * X @ X.T + damping * I
+    # 현재 아직 양자화하지 않은 변수 집합 F에서
+    for i in chosen_order:
+        e = quantize(w[i]) - w[i]
+        delta = e * Hinv[:, i] / Hinv[i, i]
+        w[F] += delta[F]  # i를 포함한 자유 변수
+        # i를 고정하고 다음 자유 변수에 대한 factor를 갱신
+
+입출력 및 계산 흐름을 설명하기 위한 의사코드이며 모델 전체의 실제 구현 또는 검증 결과가 아니다.
+
+<div class="rl-caution">
+
+**헷갈리기 쉬운 핵심**  
+결정한 weight의 오차를 이전 weight까지 무분별하게 역전파하지 않는다. 실제 GPTQ는 블록화·Cholesky 등의 구현을 사용한다. 모델 가중치 양자화와 KV 캐시 양자화는 별도 문제.
+
+</div>
+
+관련 개념: [QKV 입문](QKV.html) · [KV 캐시 특집](KV-Cache.html)
+
+[본문으로 이어서 읽기 ↓](#inverse)
+
+</div>
+
+<div class="rl-reading-divider">
+
+DETAILED PAPER WALKTHROUGH · 원문 그림, 방법, 실험과 해석
+
+</div>
 
 <div class="shelf-bar">
 
@@ -25,6 +156,13 @@
 <div id="objective" class="section">
 
 ## 가중치의 차이가 출력에 미치는 영향
+
+<div class="rl-source-mini">
+
+**원전 · GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers**  
+<a href="https://arxiv.org/pdf/2210.17323#page=1" target="_blank" rel="noopener">원문/공식 자료 직접 열기 ↗</a>
+
+</div>
 
 **연결해서 읽기**<a href="KV-Cache.html#memory" class="shelf-inline">KV 캐시 특집 ↗</a>
 
